@@ -733,7 +733,7 @@ const SECTIES = [
 function blank(){
   const t = todayISO(), y = Number(t.slice(0,4))+1;
   return {
-    klant:{kantoor:'', plaats:'', tav:'', tavFunctie:'', datum:t, start:`${y}-01-01`, eind:`${y+2}-12-31`, geldig:plusDays(t,30), bestaand:true, huidig:'', lead:'', foto:'', adres:'', logo:'', logoBg:'wit'},
+    klant:{kantoor:'', plaats:'', tav:'', tavFunctie:'', datum:t, start:OVERIG?`${y}-01-01`:'2028-01-01', eind:OVERIG?`${y+2}-12-31`:'2030-12-31', geldig:plusDays(t,30), bestaand:true, huidig:'', lead:'', foto:'', adres:'', logo:'', logoBg:'wit'},
     am:{naam:'', functie:'Accountmanager', email:'', tel:''},
     pakket:'vhc', licentie:660, licIncl:2,
     tarief:{adviseur:275, standaard:220, crm:55},
