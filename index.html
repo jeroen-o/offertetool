@@ -286,6 +286,12 @@
   .bx .team ul{list-style:none;margin:0;padding:0}
   .bx .team li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
   .bx .team li .r{color:var(--muted);font-size:12px;text-align:right}
+  .bx .fgroup{margin-top:14px;break-inside:avoid}
+  .bx .fhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:6px 10px;background:#fff;border-left:3px solid var(--y);border-radius:0 6px 6px 0}
+  .bx .fhead span:first-child{font-weight:700;color:var(--ink);font-size:13.5px}
+  .bx .fhead .r{color:var(--muted);font-size:12px;text-align:right;white-space:nowrap}
+  .bx .fgroup ul{columns:2;column-gap:24px;margin-top:4px}
+  .bx .fgroup li{break-inside:avoid;padding:6px 0 6px 10px}
   .bx .counthead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;padding-bottom:6px;border-bottom:2px solid var(--k)}
   .bx .counthead strong{font-size:15px;color:var(--ink)}
   .bx .counthead em{font-style:normal;font-size:13px;font-weight:700;background:var(--y);padding:1px 9px;border-radius:20px;color:var(--k)}
@@ -439,6 +445,10 @@
     .bx .team{gap:20px;margin-top:12px}
     .bx .team li{padding:4px 0;font-size:11px}
     .bx .team li .r{font-size:10px}
+    .bx .fhead span:first-child{font-size:11px}
+    .bx .fhead .r{font-size:9.5px}
+    .bx .fgroup{margin-top:8px}
+    .bx .fgroup li{padding:3px 0 3px 10px}
     .bx .value{gap:16px}
     .bx .value p{font-size:11px}
     .bx .flow>div{padding:12px 14px}
@@ -906,7 +916,9 @@ function renderDoc(){
     h += `<section class="pad alt"><div class="eyebrow">Jullie kantoor</div>
       <h2>${r.n} gebruikers in jullie eBlinqx-omgeving</h2>
       <p class="muted intro">Bezetting en rolindeling zoals afgestemd. Klopt de bezetting niet meer? Dan passen we de aantallen aan.</p>
-      <div class="team">${r.groups.map(g=>{ const ms=S.medewerkers.filter(m=>m.groep===g); return `<div><div class="counthead"><strong>${esc(g)}</strong><em>${ms.length}</em></div><ul>${ms.map(m=>`<li><span>${esc(m.naam||'—')}</span><span class="r">${esc(m.functie)}${m.functie?' · ':''}${m._free?'in kantoorlicentie':TYPES[m.type].short.toLowerCase()+' · '+price(T[m.type]).replace(/<[^>]+>/g,'')}</span></li>`).join('')}</ul></div>`; }).join('')}</div>
+      <div class="team">${r.groups.map(g=>{ const ms=S.medewerkers.filter(m=>m.groep===g);
+        const subs=[]; ms.forEach(m=>{ const k=(m.functie||'—')+'|'+m.type+'|'+m._free; let x=subs.find(y=>y.k===k); if(!x){ x={k,m,list:[]}; subs.push(x);} x.list.push(m); });
+        return `<div><div class="counthead"><strong>${esc(g)}</strong><em>${ms.length}</em></div>${subs.map(x=>`<div class="fgroup"><div class="fhead"><span>${esc(x.m.functie||'Overig')}</span><span class="r">${x.m._free?'in kantoorlicentie':TYPES[x.m.type].label+' · '+price(T[x.m.type]).replace(/<[^>]+>/g,'')} · ${x.list.length}</span></div><ul>${x.list.map(m=>`<li>${esc(m.naam||'—')}</li>`).join('')}</ul></div>`).join('')}</div>`; }).join('')}</div>
     </section>`;
   }
 
