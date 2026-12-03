@@ -25,6 +25,9 @@
   .bar .word{font-weight:800;letter-spacing:.06em;font-size:17px;line-height:1}
   .bar .word small{display:block;font-weight:500;letter-spacing:0;font-size:11px;color:#A8AFBD;margin-top:3px}
   .bar .tool{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--y);border-left:1px solid #333;padding-left:14px;margin-left:4px}
+  .blink-bar{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border-left:1px solid #333;padding-left:14px}
+  .blink-bar:hover{color:var(--y)}
+  .blink-bar svg{width:16px;height:16px;color:var(--y)}
   .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid #3A3A3A;background:transparent;color:#fff;border-radius:6px;padding:8px 12px;font-weight:600;cursor:pointer;white-space:nowrap}
   .btn:hover{border-color:#777}
   .btn.primary{background:var(--y);border-color:var(--y);color:var(--k)}
@@ -157,6 +160,7 @@
     .ws[data-view=prev] .editor{display:none}
     .preview{padding:12px}
     .bar .tool{display:none}
+    .blink-bar{border-left:0;padding-left:0}
   }
   @media (max-width:560px){
     .bar{padding:10px 12px}
@@ -482,6 +486,7 @@
   <div class="brand">
     <img id="barLogo" alt="Blinqx Verzekering &amp; Hypotheek" style="height:30px;display:block">
     <div class="tool">Offertetool</div>
+    <a class="blink-bar" href="https://support-eblinqx-connect.nl/brochures/viewer/index.html#productoverzicht" target="_blank" rel="noopener"><svg viewBox="0 0 80 80" data-icon="document"></svg><span>Brochures</span></a>
   </div>
   <button class="btn" id="bHome" title="Startscherm"><svg viewBox="0 0 80 80" data-icon="house"></svg><span>Home</span></button>
   <button class="btn" id="bOpen" title="Offertegegevens (.json) openen"><svg viewBox="0 0 80 80" data-icon="upload"></svg><span>Openen</span></button>
