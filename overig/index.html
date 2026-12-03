@@ -1167,7 +1167,7 @@ function renderDoc(){
   if(sec.voorwaarden){
     h += `<section class="pad"><div class="eyebrow">Goed om te weten</div><h2>Licentie op maat van jullie kantoor</h2>
       <div class="tc">
-        <p><b>Dossierbundel.</b> Fair use van ${P.dossiers==='op aanvraag'?'een vast aantal dossiers (op aanvraag)':P.dossiers+' dossiers'} per gebruiker, uit te breiden in blokken van 500 à € 40,00 per maand.</p>
+        ${OVERIG?`<p><b>Dossierbundel.</b> Fair use van ${P.dossiers==='op aanvraag'?'een vast aantal dossiers (op aanvraag)':P.dossiers+' dossiers'} per gebruiker, uit te breiden in blokken van 500 à € 40,00 per maand.</p>`:''}
         <p><b>Opslag.</b> Een initiële datalimiet per klant, uit te breiden per GB of per bundel, op basis van fair use.</p>
         <p><b>Modulair uitbreiden.</b> Extra modules worden aan het contract toegevoegd. Per kantoor wordt één variant gekozen, die voor alle gebruikers geldt.</p>
         <p><b>Rollen aanpassen.</b> Een CRM-gebruiker kan op elk moment worden opgewaardeerd naar standaard- of adviseurgebruiker; de prijs volgt vanaf de eerstvolgende maand.</p>
