@@ -201,13 +201,15 @@
   .bx .logo{display:flex;align-items:center;gap:10px;color:var(--k)}
   .bx .logo img{height:46px;width:auto;display:block}
   .bx .cover .logo img{height:70px}
+  .bx .cobrand:has(.klogo) .logo img{height:58px}
+  .bx .tag{white-space:nowrap}
   .bx .brandbar{align-items:flex-start}
   .bx .logo b{font-size:23px;font-weight:900;letter-spacing:.07em;line-height:1}
   .bx .logo small{display:block;font-size:11px;font-weight:600;letter-spacing:.02em;margin-top:3px}
   .bx .tag{background:var(--k);color:var(--y);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:7px 12px;border-radius:4px}
   .bx .cover h1{color:var(--k);max-width:720px;position:relative}
   .bx .cg{position:relative}
-  .bx .cobrand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .bx .cobrand{display:flex;align-items:center;gap:16px;flex-wrap:nowrap;min-width:0}
   .bx .cobrand .x{font-size:22px;font-weight:300;color:rgba(10,10,10,.55)}
   .bx .klogo{background:#fff;border-radius:8px;padding:8px 14px;display:flex;align-items:center;height:56px;box-shadow:0 2px 10px rgba(10,10,10,.08)}
   .bx .klogo img{max-height:40px;max-width:190px;display:block;object-fit:contain}
@@ -385,6 +387,7 @@
     .bx .pad,.bx .cover,.bx footer{padding-left:22px;padding-right:22px}
     .bx .kpis{padding:0 22px;grid-template-columns:1fr 1fr}
     .bx h1{font-size:29px}
+    .bx .cobrand{flex-wrap:wrap}
     .bx .cg.hasfoto{grid-template-columns:1fr;gap:20px}
     .bx .photo{order:-1;width:200px}
     .bx .photo img,.bx .photo .bk{width:200px;height:222px}
@@ -426,6 +429,7 @@
     .bx .photo .bk{transform:translate(3mm,3mm)}
     .bx .logo img{height:12mm}
     .bx .cover .logo img{height:18mm}
+    .bx .cobrand:has(.klogo) .logo img{height:14mm}
     .bx footer .logo img{height:7mm}
     .bx .klogo{height:15mm;padding:2mm 4mm}
     .bx .klogo img{max-height:11mm;max-width:50mm}
@@ -660,21 +664,18 @@ function blank(){
     voorwaarden:'Alle bedragen zijn per maand en exclusief btw. Dit voorstel is vrijblijvend en geldig tot de genoemde datum. Prijzen van add-ons van derden kunnen tussentijds wijzigen.'
   };
 }
+const DEMO_LOGO = 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="90" viewBox="0 0 360 90"><path d="M10 44 45 12l35 32v36H10z" fill="none" stroke="#1F3A68" stroke-width="7" stroke-linejoin="round"/><path d="M32 80V56h26v24" fill="none" stroke="#2E8B6E" stroke-width="7"/><text x="98" y="48" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#1F3A68">Voorbeeld</text><text x="99" y="74" font-family="Helvetica,Arial,sans-serif" font-size="15" letter-spacing="1.5" fill="#2E8B6E">HYPOTHEKEN · VERZEKEREN</text></svg>');
 function demo(){
   const s = blank();
-  Object.assign(s.klant,{kantoor:'Voorbeeld Financieel Advies B.V.', plaats:'Utrecht', tav:'Sanne de Vries en Pieter Bakker', tavFunctie:'Directie', bestaand:true,
+  Object.assign(s.klant,{kantoor:'Voorbeeld Hypotheken & Verzekeren B.V.', adres:'Voorbeeldstraat 1, 1012 AB Amsterdam', plaats:'Amsterdam',
+    tav:'Sanne de Vries', tavFunctie:'Franchisenemer', bestaand:true, logo:DEMO_LOGO, logoBg:'wit',
     huidig:'Het huidige contract loopt af op 31-12-'+(Number(year(s.klant.start))-1)+', zonder automatische verlenging. Wij begeleiden de overgang, zodat jullie per '+dShort(s.klant.start)+' zonder onderbreking doorwerken.'});
   Object.assign(s.am,TEAM[1]);
-  s.medewerkers = [
-    ['Sanne de Vries','Directeur + hypotheekadviseur','Adviseurs','adviseur',true],
-    ['Pieter Bakker','Directeur + hypotheekadviseur','Adviseurs','adviseur',true],
-    ['Lotte Jansen','Hypotheekadviseur','Adviseurs','adviseur',false],
-    ['Ahmed El Amrani','Hypotheekadviseur','Adviseurs','adviseur',false],
-    ['Kim Visser','Hypotheekadviseur','Adviseurs','adviseur',false],
-    ['Femke Smit','Persoonlijk adviseur V&H','Binnendienst','standaard',false],
-    ['Daan Mulder','Klantadviseur','Binnendienst','crm',false],
-    ['Iris de Boer','Office manager','Binnendienst','crm',false]
-  ].map(([naam,functie,groep,type,inLic])=>({id:uid(),naam,functie,groep,type,inLic}));
+  const rows = [['Sanne de Vries','Franchisenemer','Adviseurs','adviseur',true]];
+  ['Lotte Jansen','Ahmed El Amrani','Kim Visser','Bram de Groot','Noor Hendriks','Thijs van Dijk'].forEach((n,i)=>rows.push([n,'Hypotheekadviseur','Adviseurs','adviseur',i===0]));
+  ['Femke Smit','Yusuf Demir','Eva Bos','Ruben Peters'].forEach(n=>rows.push([n,'Persoonlijk adviseur','Binnendienst','standaard',false]));
+  ['Daan Mulder','Iris de Boer','Sophie Kok','Milan Verhoeven'].forEach(n=>rows.push([n,'Klantadviseur bankzaken','Binnendienst','crm',false]));
+  s.medewerkers = rows.map(([naam,functie,groep,type,inLic])=>({id:uid(),naam,functie,groep,type,inLic}));
   s.staffel.on = true;
   return s;
 }
