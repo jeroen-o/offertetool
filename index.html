@@ -1015,7 +1015,7 @@ function renderDoc(){
   if(sec.staffel && S.staffel.on && S.staffel.tiers.length){
     const tiers = [...S.staffel.tiers].sort((a,b)=>a.min-b.min);
     h += `<section class="pad"><div class="eyebrow">Samen sterker · staffelkorting</div>
-      <h2>Hoe meer ${esc(S.staffel.noun)} tekenen, hoe <span class="mk">lager</span> jullie prijs</h2>
+      <h2>Hoe meer ${esc(S.staffel.noun)} tekenen, hoe <span class="mk">lager</span> het maandbedrag</h2>
       <p class="muted">Korting op licentie en gebruikers (${eur(r.sub)} p.m.), bovenop het add-on-voordeel.${S.staffel.telmoment?` Telmoment ${dShort(S.staffel.telmoment)}, daarna jaarlijks herijkt.`:''}</p>
       <div class="staffel" style="grid-template-columns:repeat(${Math.min(tiers.length+1,5)},1fr)">
         <div class="stp"><div class="lab">Prijs</div><div class="amt">${eur(r.sub)}</div><div class="per">per maand</div></div>
