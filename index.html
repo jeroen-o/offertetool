@@ -1063,7 +1063,7 @@ function renderDoc(){
       <div class="flow">
         <div><div class="when">Vóór ${sd}</div><h3>Akkoord</h3><p>Rolindeling per medewerker controleren en het voorstel ondertekenen.</p></div>
         <div><div class="when">Na ondertekening</div><h3>${K.bestaand?'Inrichting bijwerken':'Inrichting & onboarding'}</h3><p>${K.bestaand?'We zetten de gebruikersrollen en add-ons klaar in jullie omgeving.':'We richten de omgeving in en plannen de starttraining voor het team.'}</p></div>
-        <div><div class="when">Vanaf ${dShort(K.start)}</div><p>Jullie werken vanaf de ingangsdatum zonder onderbreking in ${esc(P.naam)}.</p><p class="nolic">Geen licentiekosten tot ${dShort(K.start)}</p></div>
+        <div><div class="when">Vanaf ${dShort(K.start)}</div><p>Jullie werken vanaf de ingangsdatum zonder onderbreking in ${esc(P.naam)}.</p><p class="nolic">Geen licentiekosten gebruikers tot ${dShort(K.start)}</p></div>
       </div>
       <div class="sign">
         <div class="box"><div class="who">Voor akkoord · ${kantoor}</div>${(K.tav?K.tav.split(/\s*[,;]\s*|\s+en\s+/i).filter(Boolean):['Naam']).map((n,i)=>`<div class="signer${i?' next':''}"><div class="nm">${esc(n)}</div>${K.tavFunctie?`<div class="fn">${esc(K.tavFunctie.replace(/s$/,'').replace(/nemer$/,'nemer'))}</div>`:''}<div class="line"></div><div class="sm"><span>Handtekening</span><span>Datum</span></div></div>`).join('')}</div>
