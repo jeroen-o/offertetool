@@ -256,6 +256,10 @@
   .bx tr.gh .rowsub{text-transform:none;letter-spacing:0;font-weight:400}
   .bx .strike{color:var(--muted);text-decoration:line-through;margin-right:8px;font-size:13px}
   .bx .ask{color:var(--muted);font-style:italic}
+  .bx tr.fh td{background:var(--soft);border-left:3px solid var(--y);padding:8px 10px;border-bottom:1px solid var(--line)}
+  .bx tr.fh td.num{border-left:0;font-weight:700;color:var(--ink)}
+  .bx tr.fh b{color:var(--ink)}
+  .bx tr.fh .fn{color:var(--muted);font-size:12px;margin-left:10px}
   .bx .roles td:first-child{font-weight:700;color:var(--ink);white-space:nowrap}
   .bx .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--ink);white-space:nowrap}
   .bx .pill.adv{background:var(--k);color:var(--y)}
@@ -448,6 +452,8 @@
     .bx .fhead span:first-child{font-size:11px}
     .bx .fhead .r{font-size:9.5px}
     .bx .fgroup{margin-top:8px}
+    .bx tr.fh td{padding:5px 8px}
+    .bx tr.fh .fn{font-size:10px}
     .bx .fgroup li{padding:3px 0 3px 10px}
     .bx .value{gap:16px}
     .bx .value p{font-size:11px}
@@ -1072,14 +1078,17 @@ function renderDoc(){
     let i=0;
     const body = r.groups.map(g=>{ const ms=S.medewerkers.filter(m=>m.groep===g);
       const sub = ms.reduce((a,m)=>a+(m._free?0:(T[m.type]||0)),0);
-      return `<tr class="gh"><td colspan="5">${esc(g)} · ${ms.length}</td></tr>` +
-        ms.map(m=>`<tr><td class="num" style="text-align:left;padding-left:0">${++i}</td><td>${esc(m.naam)}</td><td>${esc(m.functie)}</td><td>${pill(m)}</td><td class="num">${m._free?'<span class="rowsub" style="margin:0">in licentie</span>':price(T[m.type])}</td></tr>`).join('') +
-        `<tr class="subtotal"><td colspan="4">Subtotaal ${esc(g.toLowerCase())}</td><td class="num">${eur(sub)}</td></tr>`; }).join('');
+      const subs=[]; ms.forEach(m=>{ const k=(m.functie||'—')+'|'+m.type+'|'+m._free; let x=subs.find(y=>y.k===k); if(!x){ x={k,m,list:[]}; subs.push(x);} x.list.push(m); });
+      return `<tr class="gh"><td colspan="4">${esc(g)} · ${ms.length}</td></tr>` +
+        subs.map(x=>{ const pr=x.m._free?null:T[x.m.type];
+          return `<tr class="fh"><td colspan="3"><b>${esc(x.m.functie||'Overig')}</b><span class="fn">${x.list.length} × ${x.m._free?'in kantoorlicentie':TYPES[x.m.type].label.toLowerCase()}</span></td><td class="num">${x.m._free?'':(pr===null?ASK:eur(pr*x.list.length))}</td></tr>` +
+          x.list.map(m=>`<tr><td class="num" style="text-align:left;padding-left:0">${++i}</td><td>${esc(m.naam)}</td><td>${pill(m)}</td><td class="num">${m._free?'<span class="rowsub" style="margin:0">in licentie</span>':price(T[m.type])}</td></tr>`).join(''); }).join('') +
+        `<tr class="subtotal"><td colspan="3">Subtotaal ${esc(g.toLowerCase())}</td><td class="num">${eur(sub)}</td></tr>`; }).join('');
     h += `<section class="pad pagebreak"><div class="eyebrow">Bijlage · gebruikersoverzicht</div>
       <h2>Alle ${r.n} gebruikers en hun rol</h2>
       <p class="muted intro">Dit overzicht vormt de basis voor de prijsopbouw. Wijzigt er iets in de bezetting of de rolindeling, geef het door${S.am.naam?' aan '+esc(S.am.naam):''}, dan passen we de aantallen aan.</p>
-      <table style="margin-top:16px"><thead><tr><th style="width:36px">#</th><th>Naam</th><th>Functie</th><th>Rol in eBlinqx</th><th class="num">Per maand</th></tr></thead><tbody>
-      <tr><td></td><td colspan="3"><b>Kantoorlicentie</b><span class="rowsub">Incl. ${S.licIncl} gebruiker${S.licIncl==1?'':'s'}${licNames.length?': '+esc(names(licNames)):''}</span></td><td class="num">${price(S.licentie)}</td></tr>
+      <table style="margin-top:16px"><thead><tr><th style="width:36px">#</th><th>Naam</th><th>Rol in eBlinqx</th><th class="num">Per maand</th></tr></thead><tbody>
+      <tr><td></td><td colspan="2"><b>Kantoorlicentie</b><span class="rowsub">Incl. ${S.licIncl} gebruiker${S.licIncl==1?'':'s'}${licNames.length?': '+esc(names(licNames)):''}</span></td><td class="num">${price(S.licentie)}</td></tr>
       ${body}</tbody></table>
       <div class="total"><div><div class="lab">Totaal licentie en ${r.n} gebruikers</div><div class="sub">Exclusief add-ons · per maand, excl. btw</div></div><div class="amt">${eur(r.sub)}</div></div>
     </section>`;
