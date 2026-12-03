@@ -385,8 +385,6 @@
     .bx .total .amt{font-size:27px}
   }
   @media print{
-    @page{size:A4;margin:14mm 0 12mm}
-    @page:first{margin:0}
     html,body{background:#fff!important;margin:0}
     .wrap{max-width:none!important}
     .bx{font-size:11.5px;line-height:1.5}
@@ -455,6 +453,7 @@
     .bx footer{padding:14px 16mm;break-inside:avoid}
   }
 </style>
+<style id="pagestyle"></style>
 </head>
 <body>
 
@@ -896,7 +895,7 @@ function renderDoc(){
       <p class="intro">Naast de kantoorlicentie, waarin ${S.licIncl} gebruiker${S.licIncl==1?'':'s'} ${S.licIncl==1?'is':'zijn'} inbegrepen, kent eBlinqx drie gebruikersrollen. Zo betaalt iedere medewerker voor wat hij of zij daadwerkelijk gebruikt, zonder dat er functionaliteit verdwijnt waar wél mee gewerkt wordt.</p>
       <table class="roles" style="margin-top:18px"><thead><tr><th>Rol</th><th>Toegang</th><th class="num">Aantal</th><th class="num">Per maand</th></tr></thead><tbody>
         ${['crm','standaard','adviseur'].map(k=>`<tr><td>${TYPES[k].label}</td><td>${esc(TYPES[k].desc)}</td><td class="num">${r.cnt[k]}</td><td class="num">${price(T[k])}</td></tr>`).join('')}
-        <tr><td>Kantoorlicentie</td><td>De kantoorlicentie ${esc(P.naam.replace('eBlinqx ',''))} met ${S.licIncl} adviseurgebruiker${S.licIncl==1?'':'s'} inbegrepen${licNames.length?': '+esc(names(licNames)):''}.</td><td class="num">1</td><td class="num">${price(S.licentie)}</td></tr>
+        <tr><td>Kantoorlicentie</td><td>De kantoorlicentie ${esc(P.naam.replace('eBlinqx ',''))} met ${S.licIncl} adviseurgebruiker${S.licIncl==1?'':'s'} inbegrepen.</td><td class="num">1</td><td class="num">${price(S.licentie)}</td></tr>
       </tbody></table>
       ${r.cnt.crm?`<div class="note" style="margin-top:18px"><strong>Let op bij de indeling.</strong> ${r.cnt.crm} medewerker${r.cnt.crm==1?' staat':'s staan'} als CRM-gebruiker ingedeeld. Doet een van hen polisadministratie, mutaties of bemiddeling, dan is daarvoor een standaardgebruiker nodig (${price(T.standaard)} per maand). Controleer dit per medewerker voordat het contract wordt getekend.</div>`:''}
     </section>`;
@@ -1083,6 +1082,7 @@ function renderDoc(){
     <div class="fcol">${(bwWeb||bwBro)?`<b>Documenten</b>${[bwWeb, bwBro?`<a href="${esc(bwBro.url)}" target="_blank" rel="noopener">Productbrochure 2026</a>`:''].filter(Boolean).join('<br>')}<br>`:''}<span>Bedragen per maand, excl. btw.</span></div>
   </footer>`;
   $('#doc').innerHTML = `<div class="bx" id="bx">${h}</div>`;
+  $('#pagestyle').textContent = pageCss();
 }
 
 /* =================== events =================== */
@@ -1174,8 +1174,20 @@ function download(name, content, type){
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
 }
+function pageCss(){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="122" height="21"><image width="122" height="21" xlink:href="${LOGO_DARK}"/></svg>`;
+  const uri='data:image/svg+xml,'+encodeURIComponent(svg).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29');
+  const t=(`Voorstel ${S.klant.kantoor||''} · ${year(S.klant.start)}–${year(S.klant.eind)}`).replace(/\\/g,'').replace(/"/g,'\\"');
+  const f='font:600 8pt "Segoe UI",Helvetica,Arial,sans-serif;color:#6B7385';
+  return `@page{size:A4;margin:20mm 0 14mm;
+    @top-left{content:"";background:url('${uri}') no-repeat 16mm calc(100% - 5mm)/122px 21px;width:90mm}
+    @top-right{content:"${t}";${f};text-align:right;width:110mm;padding-right:16mm;vertical-align:bottom;padding-bottom:5mm}
+    @bottom-left{content:"Blinqx Verzekering & Hypotheek · Hullenbergweg 109, Amsterdam";${f};font-weight:400;padding-left:16mm}
+    @bottom-right{content:"Pagina " counter(page) " van " counter(pages);${f};font-weight:400;padding-right:16mm}}
+  @page:first{margin:0;@top-left{content:none;background:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}`;
+}
 function standalone(){
-  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(fname('').slice(0,-1))}</title>${$('#docstyle').outerHTML}<style>body{margin:0;background:#E9EDF2}.wrap{max-width:980px;margin:0 auto}@media print{body{background:#fff}}</style></head><body><div class="wrap">${$('#doc').innerHTML}</div></body></html>`;
+  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(fname('').slice(0,-1))}</title>${$('#docstyle').outerHTML}<style>${pageCss()}body{margin:0;background:#E9EDF2}.wrap{max-width:980px;margin:0 auto}@media print{body{background:#fff}}</style></head><body><div class="wrap">${$('#doc').innerHTML}</div></body></html>`;
 }
 $('#bPrint').onclick = ()=>{
   const w = window.open('','_blank');
