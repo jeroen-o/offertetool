@@ -369,6 +369,12 @@
   .bx .blink .go svg{width:22px;height:22px}
   .bx .avnote{font-size:12.5px;color:var(--muted);margin:14px 0 0}
   .bx .avnote a,.bx .tc a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:2px}
+  .bx .pijl-wrap{padding-top:0}
+  .bx .pijlers{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:4px;break-inside:avoid}
+  .bx .pijlers>div{padding:22px 22px 26px;border-left:1px solid var(--line)}
+  .bx .pijlers>div:first-child{border-left:0}
+  .bx .pijlers h3{font-size:15px;margin-bottom:8px}
+  .bx .pijlers p{font-size:13.5px;margin:0}
   .bx .tc{columns:2;column-gap:32px;font-size:13px;margin-top:14px}
   .bx .tc p{break-inside:avoid;margin:0 0 10px}
   .bx .tc b{color:var(--ink)}
@@ -394,6 +400,9 @@
     .bx .cards,.bx .cards.two,.bx .team,.bx .value,.bx .offer,.bx .flow,.bx .sign{grid-template-columns:1fr}
     .bx .staffel{grid-template-columns:1fr 1fr}
     .bx .tc{columns:1}
+    .bx .pijlers{grid-template-columns:1fr}
+    .bx .pijlers>div{border-left:0;border-top:1px solid var(--line)}
+    .bx .pijlers>div:first-child{border-top:0}
     .bx .flow>div{margin-left:0;border-radius:0!important}
     .bx .stats{grid-template-columns:1fr}
     .bx footer{grid-template-columns:1fr 1fr!important}
@@ -478,6 +487,9 @@
     .bx .sign .line{height:40px}
     .bx .stp{padding:12px}.bx .stp .amt{font-size:16px}
     .bx .tc{font-size:11px}
+    .bx .pijlers>div{padding:12px 14px 14px}
+    .bx .pijlers h3{font-size:12.5px}
+    .bx .pijlers p{font-size:11px}
     .bx .avnote{font-size:10px}
     .bx section.brochure{break-before:page;page-break-before:always}
     .bx .blink{padding:10px 14px;margin-top:12px}
@@ -642,7 +654,7 @@ const TEAM = [
   {naam:'Niels Mooij', functie:'Accountmanager', email:'niels.mooij@blinqx.tech', tel:'06 81 47 25 26'}
 ];
 const SECTIES = [
-  ['kpis','Kerncijfers onder de titel'],['rollen','Gebruikersrollen'],['team','Bezetting'],['pakket','Wat is het pakket'],
+  ['kpis','Kerncijfers onder de titel'],['rollen','Gebruikersrollen'],['team','Bezetting'],['pakket','Wat is het pakket'],['pijlers','Drie pijlers (inspirerend, klantgedreven, waardecreatie)'],
   ['prijs','Prijsopbouw'],['addons','Add-ons in detail'],['aanbod','Actie-aanbod'],['staffel','Staffelkorting'],
   ['brochure','Modules uit de brochure'],['waarde','Wat het oplevert'],['vervolg','Vervolgstappen & akkoord'],['voorwaarden','Goed om te weten'],['bijlage','Bijlage gebruikersoverzicht']
 ];
@@ -952,6 +964,15 @@ function renderDoc(){
       <div class="cards two">${P.cards.map(c=>{const x=PCARDS[c]; return `<div class="card">${hex(x.i)}<h3>${x.t}</h3><p>${esc(x.p)}</p></div>`;}).join('')}</div>
       <p class="muted" style="margin-top:16px">Altijd inbegrepen: CRM · klantportaal in eigen huisstijl · actief klantbeheer met signalen · één klantdossier.</p>
     </section>`;
+  }
+
+  /* pijlers */
+  if(sec.pijlers!==false){
+    h += `<section class="pad pijl-wrap"><div class="pijlers">
+      <div><h3>Inspirerend &amp; faciliterend</h3><p>Geen geforceerde keuze meer tussen best-of-breed of best-of-suite.</p></div>
+      <div><h3>Klantgedreven</h3><p>Adviseer in elke fase met datagedreven inzicht, op één plek.</p></div>
+      <div><h3>Waardecreatie</h3><p>Breng je verdienmodel en bedieningsconcept naar het volgende niveau.</p></div>
+    </div></section>`;
   }
 
   /* prijs */
