@@ -494,7 +494,8 @@
   <button class="btn" id="bOpen" title="Offertegegevens (.json) openen"><svg viewBox="0 0 80 80" data-icon="upload"></svg><span>Openen</span></button>
   <button class="btn" id="bSave" title="Offertegegevens (.json) opslaan"><svg viewBox="0 0 80 80" data-icon="save"></svg><span>Opslaan</span></button>
   <button class="btn" id="bHtml" title="Offerte als los HTML-bestand downloaden"><svg viewBox="0 0 80 80" data-icon="download"></svg><span>HTML</span></button>
-  <button class="btn primary" id="bPrint" title="Afdrukken of opslaan als PDF"><svg viewBox="0 0 80 80" data-icon="print"></svg><span>Afdrukken / PDF</span></button>
+  <button class="btn" id="bPrint" title="Offerte afdrukken"><svg viewBox="0 0 80 80" data-icon="print"></svg><span>Afdrukken</span></button>
+  <button class="btn primary" id="bPdf" title="Offerte opslaan als PDF"><svg viewBox="0 0 80 80" data-icon="pdf"></svg><span>PDF</span></button>
   <input type="file" id="fileIn" accept=".json,application/json" hidden>
   <input type="file" id="broIn" accept="application/pdf,image/*" multiple hidden>
   <input type="file" id="fotoIn" accept="image/*" hidden>
@@ -1229,12 +1230,16 @@ function pageCss(){
 function standalone(){
   return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(fname('').slice(0,-1))}</title>${$('#docstyle').outerHTML}<style>${pageCss()}body{margin:0;background:#E9EDF2}.wrap{max-width:980px;margin:0 auto}@media print{body{background:#fff}}</style></head><body><div class="wrap">${$('#doc').innerHTML}</div></body></html>`;
 }
-$('#bPrint').onclick = ()=>{
+function printDoc(pdf){
   const w = window.open('','_blank');
   if(!w){ alert('Pop-up geblokkeerd. Sta pop-ups toe om af te drukken of als PDF op te slaan.'); return; }
-  w.document.open(); w.document.write(standalone()); w.document.close(); w.focus();
+  let html = standalone();
+  if(pdf) html = html.replace('<body>', `<body><div class="pdfhint"><b>PDF opslaan</b> Kies in het printvenster bij <b>Bestemming</b>: <b>Opslaan als PDF</b> (Mac: knop <b>PDF</b> → Bewaar als PDF). Bestandsnaam: <i>${esc(fname('pdf'))}</i></div><style>.pdfhint{position:sticky;top:0;z-index:9;background:#0A0A0A;color:#fff;font:14px/1.5 "Segoe UI",Helvetica,Arial,sans-serif;padding:12px 20px;text-align:center}.pdfhint b{font-weight:800;color:#FFD500}@media print{.pdfhint{display:none}}</style>`);
+  w.document.open(); w.document.write(html); w.document.close(); w.document.title = fname('pdf').replace(/\.pdf$/,''); w.focus();
   setTimeout(()=>w.print(), 400);
-};
+}
+$('#bPrint').onclick = ()=>printDoc(false);
+$('#bPdf').onclick = ()=>printDoc(true);
 $('#bHtml').onclick = ()=>download(fname('html'), standalone(), 'text/html');
 $('#bSave').onclick = ()=>download(fname('json'), JSON.stringify({app:'offertetool-eblinqx',v:1,data:S},null,2), 'application/json');
 $('#bOpen').onclick = ()=>$('#fileIn').click();
