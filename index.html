@@ -858,7 +858,7 @@ const logo = (light=false) => `<div class="logo"><img src="${light?LOGO_LIGHT:LO
 const hex = (n, dark) => `<div class="hex${dark?' dark':''}">${icon(n)}</div>`;
 const pill = m => m._free ? '<span class="pill lic">Kantoorlicentie</span>' : `<span class="pill ${TYPES[m.type].cls}">${TYPES[m.type].label}</span>`;
 const isWeb = u => /^https?:\/\//i.test(u||'');
-const brochureLinks = () => (S.brochures||[]).filter(b=>b.url).map(b=>{
+const brochureLinks = () => (S.brochures||[]).filter(b=>b.url && !isWeb(b.url)).map(b=>{
   const up = !isWeb(b.url);
   return `<a class="blink" href="${esc(b.url)}" ${up?`download="${esc(b.file||b.naam)}"`:'target="_blank" rel="noopener"'}><span class="hex">${icon(up?'pdf':'document')}</span><span><b>${esc(b.naam||'Brochure')}</b><small>${up?'Bijlage · '+esc(b.file||'')+(b.size?' · '+Math.round(b.size/1024)+' kB':''):esc(b.url.replace(/^https?:\/\//,'').replace(/#.*$/,''))}</small></span><span class="go">${icon('chevron')}</span></a>`;
 }).join('');
@@ -1025,7 +1025,7 @@ function renderDoc(){
 
   /* brochure modules */
   const mods = MODULES.filter(m=>S.modules[m.id]);
-  if(sec.brochure && (mods.length || (S.brochures||[]).some(b=>b.url))){
+  if(sec.brochure && (mods.length || (S.brochures||[]).some(b=>b.url && !isWeb(b.url)))){
     h += `<section class="pad alt brochure"><div class="eyebrow">Uit de productbrochure 2026</div>
       <h2>Meer uit eBlinqx <span class="mk">halen</span></h2>
       <p class="intro">Onderdelen en uitbreidingen die bij jullie manier van werken passen. Wat niet in de prijsopbouw staat, bespreken we graag apart.</p>
