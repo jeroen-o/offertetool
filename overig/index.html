@@ -1004,10 +1004,9 @@ function renderDoc(){
   </header>`;
 
   if(sec.kpis){
-    h += `<div class="kpis${r.save>0?'':' three'}">
+    h += `<div class="kpis three">
       <div class="kpi"><div class="l">Gebruikers</div><div class="v">${r.n}</div><div class="s">${r.lic.length} in licentie · ${r.n-r.lic.length} los</div></div>
       <div class="kpi"><div class="l">Looptijd</div><div class="v">${r.months} mnd</div><div class="s">${dShort(K.start)} – ${dShort(K.eind)}</div></div>
-      ${r.save>0?`<div class="kpi"><div class="l">Voordeel</div><div class="v">${eur(r.save*r.months)}</div><div class="s">in ${inPer(r.months)}</div></div>`:''}
       <div class="kpi dark"><div class="l">Totaal per maand</div><div class="v">${eur(r.total)}</div><div class="s">excl. btw${r.ask?' · deels op aanvraag':''}</div></div>
     </div>`;
   }
