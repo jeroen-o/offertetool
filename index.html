@@ -687,6 +687,9 @@ const ADDON_TARIEVEN = [
   ['Quinn AdviesCoach',[['Quinn AdviesCoach – Starter','120 dossiers per jaar',500],['Quinn AdviesCoach – Basis','240 dossiers per jaar',1000],['Quinn AdviesCoach – Plus','600 dossiers per jaar',2500],['Quinn AdviesCoach – Pro','1.200 dossiers per jaar',5000],['Quinn AdviesCoach – Pay per use','Per dossier',50]]],
   ['AI-Schade',[['AI-Schade platform','',250],['AI-Schade bundel – 250 schades','',192.5]]]
 ];
+/* Overig: PEP- en sanctiecheck tegen standaardtarief (€ 500,00 per jaar = € 41,67 per maand) */
+const KYC_STANDAARD = {kyc:{sub:'250 checks per jaar (€ 500,00 per jaar) · extra checks € 2,00 per check · eenmalige inrichting € 85,00', lijst:41.67, actie:null,
+  oms:'Bundel Small: 250 checks per jaar à € 2,00 per check (€ 500,00 per jaar), eenmalige inrichting € 85,00. Via Hyarchis direct vanuit het klantdossier; helpt bij de screeningsplicht uit de Wwft en de Sanctiewet. Vastgelegd en controleerbaar spoor, zonder los portaal of handmatig archiveren.'}};
 const ADDON_CATALOG = [
   {key:'ockto', naam:'Ockto Procesversneller Basis', sub:'288 sessies per jaar', lijst:42, actie:0, eenheid:'pm', icon:'uwkluis', on:true,
     oms:'288 sessies per jaar voor het hele kantoor. Inkomen, pensioen, woning en verplichtingen in één keer uit het online klantportaal. Brondata per onderwerp naast het dossier, afwijkingen rood gemarkeerd. Per veld, per sectie of alles in één keer overnemen.'},
@@ -733,7 +736,7 @@ function blank(){
     pakket:'vhc', licentie:660, licIncl:2,
     tarief:{adviseur:275, standaard:220, crm:55},
     medewerkers:[],
-    addons:ADDON_CATALOG.map(a=>({...clone(a), id:uid()})),
+    addons:ADDON_CATALOG.map(a=>({...clone(a), ...(OVERIG&&KYC_STANDAARD[a.key]||{}), id:uid()})),
     actie:{on:!OVERIG, deadline:plusDays(t,90)},
     staffel:{on:false, noun:'kantoren', telmoment:'', tiers:[{pct:2.5,min:20},{pct:5,min:25},{pct:7.5,min:30}]},
     modules:{advies:true, signalen:true, portaal:true, premie:true, ai:true, training:true},
