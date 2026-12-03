@@ -1065,7 +1065,6 @@ function renderDoc(){
       <p class="muted">Op basis van ${r.n} gebruikers: ${r.lic.length} in de kantoorlicentie${['adviseur','standaard','crm'].filter(k=>r.cnt[k]).map(k=>`, ${r.cnt[k]} ${TYPES[k].label.toLowerCase()}${r.cnt[k]==1?'':'s'}`).join('')}. Bedragen per maand, excl. btw.</p>
       <table style="margin-top:16px"><thead><tr><th>Onderdeel</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Per maand</th></tr></thead><tbody>${rows.join('')}</tbody></table>
       <div class="total"><div><div class="lab">Totaal per maand</div><div class="sub">${r.credit.length?'Plus '+esc(names(r.credit.map(a=>a.naam.split(' · ')[0])))+' op basis van gebruik · ':''}${r.ask?'Onderdelen op aanvraag niet meegeteld · ':''}excl. btw</div></div><div class="amt">${eur(r.total)}</div></div>
-      <div class="stats"><div>Per jaar<b>${eur(r.year)}</b></div><div>Looptijd<b>${r.months} maanden</b></div><div>Totaal in ${inPer(r.months)}<b>${eur(r.contract)}</b></div></div>
       ${r.save>0?`<div class="saving" style="margin-top:18px"><h4>Jullie voordeel op de add-ons</h4><dl>
         <dt>Add-ons tegen lijstprijs</dt><dd>${eur(r.aoList)} p.m.</dd>
         <dt>Jullie betalen</dt><dd>${eur(r.aoPay)} p.m.</dd>
