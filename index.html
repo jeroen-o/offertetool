@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offertetool eBlinqx</title>
+<style id="appstyle">
+  :root{
+    --y:#FFD500;--y2:#FFE866;--ys:#FFF6CC;
+    --k:#0A0A0A;--k2:#1B1B1B;
+    --ink:#111418;--body:#2E3440;--muted:#6B7385;
+    --line:#E1E5EB;--bg:#E9EDF2;--paper:#fff;
+    --green:#0F7B52;--gs:#E8F5EE;--red:#B42318;--rs:#FEF0EE;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--body);font-family:"Segoe UI",Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--ink)}
+  svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.15em;flex:none}
+
+  /* ---------- app bar ---------- */
+  .bar{position:sticky;top:0;z-index:20;background:var(--k);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+  .bar .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .bar .mark{width:30px;height:30px;color:var(--y)}
+  .bar .word{font-weight:800;letter-spacing:.06em;font-size:17px;line-height:1}
+  .bar .word small{display:block;font-weight:500;letter-spacing:0;font-size:11px;color:#A8AFBD;margin-top:3px}
+  .bar .tool{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--y);border-left:1px solid #333;padding-left:14px;margin-left:4px}
+  .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid #3A3A3A;background:transparent;color:#fff;border-radius:6px;padding:8px 12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#777}
+  .btn.primary{background:var(--y);border-color:var(--y);color:var(--k)}
+  .btn.primary:hover{background:var(--y2)}
+  .btn svg{width:16px;height:16px}
+
+  /* ---------- workspace ---------- */
+  .ws{display:grid;grid-template-columns:470px 1fr;height:calc(100vh - 54px)}
+  .editor{background:#F7F8FA;border-right:1px solid var(--line);overflow:auto;padding:16px 16px 60px}
+  .preview{overflow:auto;padding:28px}
+  .tabs{display:none}
+
+  .step{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+  .step>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 14px;font-weight:700;color:var(--ink);font-size:14px}
+  .step>summary::-webkit-details-marker{display:none}
+  .step>summary .n{width:26px;height:26px;flex:none;background:var(--y);color:var(--k);display:grid;place-items:center;font-size:12px;font-weight:800;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
+  .step>summary .hint{margin-left:auto;font-weight:500;font-size:12px;color:var(--muted)}
+  .step>summary .chev{display:inline-flex;transition:transform .15s;color:var(--muted);transform:rotate(180deg)}
+  .step[open]>summary .chev{transform:rotate(270deg)}
+  .step .body{padding:4px 14px 16px;border-top:1px solid var(--line)}
+
+  .f{display:grid;gap:4px;margin-top:10px}
+  .f>span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .row2>*,.row3>*,.emp>*{min-width:0}
+  .preview{min-width:0}
+  input[type=text],input[type=date],input[type=number],input[type=email],input[type=tel],select,textarea{width:100%;border:1px solid #CBD2DC;border-radius:6px;padding:7px 9px;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--y);outline-offset:0;border-color:var(--k)}
+  textarea{resize:vertical;min-height:60px}
+  input.eur{text-align:right}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer}
+  .chk input{width:16px;height:16px;accent-color:var(--k)}
+  .help{font-size:12px;color:var(--muted);margin:8px 0 0}
+  .sbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #CBD2DC;background:#fff;border-radius:6px;padding:6px 10px;font-weight:600;cursor:pointer;font-size:12.5px}
+  .sbtn:hover{border-color:var(--k)}
+  .sbtn.dark{background:var(--k);color:#fff;border-color:var(--k)}
+  .sbtn svg{width:15px;height:15px}
+  .ibtn{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:4px;border-radius:4px;display:grid;place-items:center}
+  .ibtn:hover{color:var(--red);background:var(--rs)}
+  .ibtn svg{width:16px;height:16px}
+
+  .warn{background:var(--rs);border-left:3px solid var(--red);color:#7A1A12;padding:8px 10px;border-radius:0 6px 6px 0;font-size:12.5px;margin-top:10px}
+  .ok{background:var(--gs);border-left:3px solid var(--green);color:#0B5A3C;padding:8px 10px;border-radius:0 6px 6px 0;font-size:12.5px;margin-top:10px}
+
+  /* medewerkers */
+  .emp-head,.emp{display:grid;grid-template-columns:1.25fr 1.15fr .95fr 26px 26px;gap:6px;align-items:center}
+  .emp-head{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+  .emp{padding:6px 0;border-bottom:1px dashed var(--line)}
+  .emp input,.emp select{padding:6px 7px;font-size:12.5px}
+  .emp .sub{grid-column:1/-1;display:flex;gap:12px;align-items:center;font-size:12px;color:var(--muted)}
+  .emp .sub select{width:auto;padding:3px 6px;font-size:12px}
+  .emp .sub label{display:flex;gap:5px;align-items:center;cursor:pointer}
+  .emp .sub input{width:14px;height:14px;accent-color:var(--k)}
+  .emp .sub .price{margin-left:auto;font-weight:700;color:var(--ink)}
+  .counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .counts span{background:#F1F3F6;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600}
+  .counts span b{color:var(--ink)}
+
+  /* addons */
+  .ao{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px}
+  .ao.off{opacity:.55;background:#FAFBFC}
+  .ao-top{display:flex;gap:8px;align-items:center}
+  .ao-top input[type=checkbox]{width:16px;height:16px;accent-color:var(--k);flex:none}
+  .ao-top input[type=text]{font-weight:600}
+  .ao .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+  .ao details{margin-top:8px}
+  .ao details summary{cursor:pointer;font-size:12px;color:var(--muted);font-weight:600}
+  .ao .mini{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:3px}
+
+  .tier{display:grid;grid-template-columns:1fr 1fr 26px;gap:8px;align-items:end;margin-top:8px}
+  .mods{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+  .mods .chk{margin-top:6px;font-size:12.5px}
+
+  /* ---------- document ---------- */
+  #doc{max-width:980px;margin:0 auto;box-shadow:0 4px 30px rgba(10,10,10,.10)}
+
+  @media (max-width:1100px){
+    .ws{grid-template-columns:minmax(0,1fr);height:auto}
+    .tabs{display:flex;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:54px;z-index:15}
+    .tabs button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:6px;font-weight:700;cursor:pointer}
+    .tabs button.on{background:var(--k);color:#fff;border-color:var(--k)}
+    .editor,.preview{height:auto;overflow:visible}
+    .ws[data-view=edit] .preview{display:none}
+    .ws[data-view=prev] .editor{display:none}
+    .preview{padding:12px}
+    .bar .tool{display:none}
+  }
+  @media (max-width:560px){
+    .bar{padding:10px 12px}
+    .bar .btn span{display:none}
+    .editor{padding:12px}
+    .row3{grid-template-columns:1fr 1fr}
+    .emp-head{display:none}
+    .emp{grid-template-columns:1fr 1fr 26px}
+    .emp .ty{grid-column:1/3}
+    .ao .grid{grid-template-columns:1fr 1fr}
+    .mods{grid-template-columns:1fr}
+  }
+</style>
+
+<style id="docstyle">
+  .bx{--y:#FFD500;--ys:#FFF6CC;--k:#0A0A0A;--ink:#111418;--body:#2E3440;--muted:#6B7385;--line:#E1E5EB;--soft:#F5F7FA;--green:#0F7B52;--gs:#E8F5EE;
+    background:#fff;color:var(--body);font-family:"Segoe UI",Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.58;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bx *{box-sizing:border-box}
+  .bx svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.15em}
+  .bx h1,.bx h2,.bx h3,.bx h4{color:var(--ink);margin:0;font-weight:800;letter-spacing:-.015em}
+  .bx h1{font-size:40px;line-height:1.12}
+  .bx h2{font-size:25px;line-height:1.22;margin-bottom:8px}
+  .bx h3{font-size:16px;font-weight:700}
+  .bx p{margin:0 0 12px}
+  .bx .pad{padding:44px 52px}
+  .bx section{break-inside:avoid}
+  .bx section.alt{background:var(--soft)}
+  .bx .mk{background:linear-gradient(transparent 58%,var(--y) 58%,var(--y) 92%,transparent 92%);padding:0 2px}
+  .bx .eyebrow{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px}
+  .bx .eyebrow:before{content:"";width:11px;height:12px;background:var(--y);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+  .bx .intro{max-width:800px}
+  .bx .muted{color:var(--muted);font-size:13.5px}
+
+  /* cover */
+  .bx .cover{background:var(--y);color:var(--k);padding:40px 52px 70px;position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),0 100%)}
+  .bx .cover .deco{position:absolute;right:-70px;top:30px;width:380px;height:380px;color:rgba(10,10,10,.07)}
+  .bx .cover .deco2{position:absolute;right:150px;bottom:-110px;width:220px;height:220px;color:rgba(255,255,255,.35)}
+  .bx .brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:44px;position:relative}
+  .bx .logo{display:flex;align-items:center;gap:10px;color:var(--k)}
+  .bx .logo svg{width:40px;height:40px}
+  .bx .logo b{font-size:23px;font-weight:900;letter-spacing:.07em;line-height:1}
+  .bx .logo small{display:block;font-size:11px;font-weight:600;letter-spacing:.02em;margin-top:3px}
+  .bx .tag{background:var(--k);color:var(--y);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:7px 12px;border-radius:4px}
+  .bx .cover h1{color:var(--k);max-width:720px;position:relative}
+  .bx .cover .lead{max-width:690px;margin-top:18px;font-size:15.5px;color:#1E1E1E;position:relative}
+  .bx .meta{display:flex;gap:36px;flex-wrap:wrap;margin-top:30px;padding-top:22px;border-top:1.5px solid rgba(10,10,10,.18);position:relative}
+  .bx .meta div{font-size:13.5px;color:#1E1E1E}
+  .bx .meta strong{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:5px;color:var(--k)}
+
+  /* kpi strip */
+  .bx .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-14px;padding:0 52px;position:relative}
+  .bx .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 6px 20px rgba(10,10,10,.06)}
+  .bx .kpi .l{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .bx .kpi .v{font-size:22px;font-weight:800;color:var(--ink);margin-top:4px;line-height:1.15}
+  .bx .kpi .s{font-size:12px;color:var(--muted)}
+  .bx .kpi.dark{background:var(--k);border-color:var(--k)}
+  .bx .kpi.dark .l{color:#A8AFBD}.bx .kpi.dark .v{color:var(--y)}.bx .kpi.dark .s{color:#A8AFBD}
+
+  /* cards */
+  .bx .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+  .bx .cards.two{grid-template-columns:1fr 1fr}
+  .bx .card{background:#fff;border:1px solid var(--line);padding:20px;clip-path:polygon(20px 0,100% 0,100% 100%,0 100%,0 20px);position:relative;break-inside:avoid}
+  .bx .card:before{content:"";position:absolute;left:0;top:0;width:28px;height:28px;background:linear-gradient(135deg,transparent 50%,var(--line) 50%,var(--line) calc(50% + 1px),transparent calc(50% + 1px))}
+  .bx .card h3{margin:12px 0 6px}
+  .bx .card p{font-size:13.5px;margin:0}
+  .bx .card ul{margin:8px 0 0;padding-left:18px;font-size:13px}
+  .bx .card ul li{margin:2px 0}
+  .bx .card .price{margin-top:12px;font-size:13.5px}
+  .bx .hex{width:40px;height:44px;background:var(--y);color:var(--k);display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+  .bx .hex svg{width:24px;height:24px}
+  .bx .hex.dark{background:var(--k);color:var(--y)}
+
+  /* tables */
+  .bx table{width:100%;border-collapse:collapse;font-size:14px}
+  .bx th{text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 8px 10px 0;border-bottom:2px solid var(--k);font-weight:700}
+  .bx td{padding:11px 8px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .bx td.num,.bx th.num{text-align:right;white-space:nowrap;padding-right:0;padding-left:10px}
+  .bx .rowsub{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .bx tr.subtotal td{font-weight:700;color:var(--ink);background:var(--soft);padding:12px 10px;border-bottom:2px solid var(--k)}
+  .bx tr.gh td{padding:22px 0 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);font-weight:800;border-bottom:none}
+  .bx tr.gh.action td{color:var(--green)}
+  .bx tr.gh .rowsub{text-transform:none;letter-spacing:0;font-weight:400}
+  .bx .strike{color:var(--muted);text-decoration:line-through;margin-right:8px;font-size:13px}
+  .bx .ask{color:var(--muted);font-style:italic}
+  .bx .roles td:first-child{font-weight:700;color:var(--ink);white-space:nowrap}
+  .bx .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--ink);white-space:nowrap}
+  .bx .pill.adv{background:var(--k);color:var(--y)}
+  .bx .pill.std{background:var(--y);color:var(--k)}
+  .bx .pill.crm{background:#E6EAF0}
+  .bx .pill.lic{background:var(--gs);color:var(--green)}
+
+  .bx .total{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;background:var(--k);color:#fff;border-radius:10px;padding:22px 26px;margin-top:22px;flex-wrap:wrap;break-inside:avoid}
+  .bx .total .lab{font-size:15.5px;font-weight:700}
+  .bx .total .sub{font-size:12.5px;color:#A8AFBD;margin-top:4px}
+  .bx .total .amt{font-size:34px;font-weight:900;color:var(--y);line-height:1}
+  .bx .stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;margin-top:-8px;padding-top:8px}
+  .bx .stats div{padding:12px 16px;border-right:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .bx .stats div:last-child{border-right:0}
+  .bx .stats b{display:block;font-size:16px;color:var(--ink)}
+
+  .bx .note{background:var(--ys);border-left:4px solid var(--y);padding:15px 18px;border-radius:0 8px 8px 0;font-size:13.5px}
+  .bx .saving{background:var(--gs);border-left:4px solid var(--green);padding:16px 18px;border-radius:0 8px 8px 0;font-size:14px;break-inside:avoid}
+  .bx .saving h4{color:var(--green);font-size:15px;margin-bottom:10px}
+  .bx .saving dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:0 20px}
+  .bx .saving dt{padding:7px 0;border-bottom:1px solid rgba(15,123,82,.18)}
+  .bx .saving dd{margin:0;padding:7px 0;text-align:right;font-weight:600;color:var(--ink);white-space:nowrap;border-bottom:1px solid rgba(15,123,82,.18)}
+  .bx .saving .tot{border-bottom:none;padding-top:11px;font-weight:800;color:var(--green);font-size:15px}
+  .bx .fine{margin:10px 0 0;font-size:12px;color:var(--muted)}
+
+  /* team */
+  .bx .team{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px}
+  .bx .team ul{list-style:none;margin:0;padding:0}
+  .bx .team li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+  .bx .team li .r{color:var(--muted);font-size:12px;text-align:right}
+  .bx .counthead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;padding-bottom:6px;border-bottom:2px solid var(--k)}
+  .bx .counthead strong{font-size:15px;color:var(--ink)}
+  .bx .counthead em{font-style:normal;font-size:13px;font-weight:700;background:var(--y);padding:1px 9px;border-radius:20px;color:var(--k)}
+
+  /* offer */
+  .bx .offer{background:var(--k);color:#C9CED8;border-radius:12px;padding:32px 34px;display:grid;grid-template-columns:1.3fr 1fr;gap:34px;break-inside:avoid;position:relative;overflow:hidden}
+  .bx .offer h2{color:#fff}
+  .bx .offer .date{font-size:44px;font-weight:900;color:var(--y);line-height:1;margin:4px 0 16px}
+  .bx .offer p{font-size:14px}
+  .bx .offer dl{margin:0;font-size:14px;position:relative}
+  .bx .offer dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .bx .offer dd{margin:0;color:#fff;font-weight:700;white-space:nowrap}
+  .bx .offer dl div.hl dd,.bx .offer dl div.hl dt{color:var(--y)}
+
+  /* staffel */
+  .bx .staffel{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  .bx .stp{border:1px solid var(--line);border-radius:10px;padding:18px;text-align:center}
+  .bx .stp .lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .bx .stp .amt{font-size:21px;font-weight:800;color:var(--ink);margin:8px 0 2px}
+  .bx .stp .per{font-size:12px;color:var(--muted)}
+  .bx .stp.best{background:var(--y);border-color:var(--y)}
+  .bx .stp.best .lab,.bx .stp.best .per{color:#4D3E00}
+
+  /* value */
+  .bx .value{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:10px}
+  .bx .value article{border-top:3px solid var(--k);padding-top:14px;break-inside:avoid}
+  .bx .value .num{font-size:12px;font-weight:800;background:var(--y);color:var(--k);display:inline-block;padding:1px 8px;border-radius:3px;margin-bottom:8px}
+  .bx .value h3{font-size:15px;margin-bottom:6px}
+  .bx .value p{font-size:13.5px;margin:0}
+
+  /* steps / sign */
+  .bx .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:20px;counter-reset:s}
+  .bx .flow>div{padding:18px 20px;border:1px solid var(--line);margin-left:-1px;position:relative}
+  .bx .flow>div:first-child{border-radius:10px 0 0 10px;margin-left:0}
+  .bx .flow>div:last-child{border-radius:0 10px 10px 0;background:var(--k);border-color:var(--k);color:#C9CED8}
+  .bx .flow>div:last-child h3{color:#fff}
+  .bx .flow .when{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .bx .flow>div:last-child .when{color:var(--y)}
+  .bx .flow h3{margin:6px 0 4px}
+  .bx .flow p{font-size:13px;margin:0}
+  .bx .sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:26px}
+  .bx .sign .box{border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .bx .sign .who{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+  .bx .sign .nm{font-weight:700;color:var(--ink);margin-top:4px}
+  .bx .sign .line{border-bottom:1px solid var(--k);height:52px;margin:6px 0 6px}
+  .bx .sign .sm{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+  .bx .contact{display:flex;gap:16px;align-items:center;margin-top:24px;padding:18px 20px;background:var(--soft);border-radius:10px}
+  .bx .contact .hex{width:52px;height:58px;font-weight:900;font-size:18px}
+  .bx .contact b{color:var(--ink);font-size:15px}
+  .bx .contact div{font-size:13.5px}
+
+  .bx .tc{columns:2;column-gap:32px;font-size:13px;margin-top:14px}
+  .bx .tc p{break-inside:avoid;margin:0 0 10px}
+  .bx .tc b{color:var(--ink)}
+
+  .bx footer{background:var(--k);color:#A8AFBD;padding:22px 52px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .bx footer .logo{color:var(--y)}
+  .bx footer .logo svg{width:26px;height:26px}
+  .bx footer .logo b{font-size:15px;color:#fff}
+  .bx footer .logo small{color:#A8AFBD}
+
+  @media (max-width:820px){
+    .bx .pad,.bx .cover,.bx footer{padding-left:22px;padding-right:22px}
+    .bx .kpis{padding:0 22px;grid-template-columns:1fr 1fr}
+    .bx h1{font-size:29px}
+    .bx .cards,.bx .cards.two,.bx .team,.bx .value,.bx .offer,.bx .flow,.bx .sign{grid-template-columns:1fr}
+    .bx .staffel{grid-template-columns:1fr 1fr}
+    .bx .tc{columns:1}
+    .bx .flow>div{margin-left:0;border-radius:0!important}
+    .bx .stats{grid-template-columns:1fr}
+    .bx .stats div{border-right:0;border-bottom:1px solid var(--line)}
+    .bx table{font-size:12.5px}
+    .bx td,.bx th{padding-right:6px}
+    .bx .rowsub{font-size:11.5px}
+    .bx .roles td:first-child{white-space:normal}
+    .bx td{overflow-wrap:anywhere}
+    .bx td.num,.bx th.num{padding-left:4px}
+    .bx th{letter-spacing:.06em}
+    .bx{overflow:hidden}
+    .bx .total .amt{font-size:27px}
+  }
+  @media print{
+    @page{size:A4;margin:10mm}
+    html,body{background:#fff!important}
+    .bx{font-size:13px}
+    .bx .pagebreak{break-before:page;page-break-before:always}
+    .bx .pagebreak table{break-inside:auto}
+    .bx tr{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 80 80" data-icon="blinqx"></svg>
+    <div class="word">BLINQX<small>Verzekering &amp; Hypotheek</small></div>
+    <div class="tool">Offertetool</div>
+  </div>
+  <button class="btn" id="bNew" title="Nieuwe lege offerte"><svg viewBox="0 0 80 80" data-icon="add"></svg><span>Nieuw</span></button>
+  <button class="btn" id="bDemo" title="Voorbeeldgegevens laden"><svg viewBox="0 0 80 80" data-icon="rocket"></svg><span>Voorbeeld</span></button>
+  <button class="btn" id="bOpen" title="Offertegegevens (.json) openen"><svg viewBox="0 0 80 80" data-icon="upload"></svg><span>Openen</span></button>
+  <button class="btn" id="bSave" title="Offertegegevens (.json) opslaan"><svg viewBox="0 0 80 80" data-icon="save"></svg><span>Opslaan</span></button>
+  <button class="btn" id="bHtml" title="Offerte als los HTML-bestand downloaden"><svg viewBox="0 0 80 80" data-icon="download"></svg><span>HTML</span></button>
+  <button class="btn primary" id="bPrint" title="Afdrukken of opslaan als PDF"><svg viewBox="0 0 80 80" data-icon="print"></svg><span>Afdrukken / PDF</span></button>
+  <input type="file" id="fileIn" accept=".json,application/json" hidden>
+</div>
+
+<div class="ws" id="ws" data-view="edit">
+  <div class="tabs"><button data-v="edit" class="on">Invoer</button><button data-v="prev">Offerte</button></div>
+  <aside class="editor" id="editor"></aside>
+  <main class="preview"><div id="doc"></div></main>
+</div>
+
+<script>
+const ICONS = {"blinqx": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M70 23.5L40.0003 7L10 23.5V56.5L40.0003 73L70 56.5V23.5ZM40.0003 12.7064L15 26.4564V53.5436L40.0003 67.2936L55.3281 58.8633L36.4648 40H43.5359L59.89 56.3542L65 53.5437V26.4563L40.0003 12.7064Z\" fill=\"currentColor\"/>", "insurance": "<path d=\"M51.7678 38.7678L37.0001 53.5356L28.2323 44.7678L31.7678 41.2322L37.0001 46.4645L48.2323 35.2323L51.7678 38.7678Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10 56.6662L39.9997 73.3328L70 56.6662L66.6667 9.99952L13.3334 9.99951L10 56.6662ZM39.9997 67.6131L64.7856 53.8432L62.7254 24.9998H17.2747L15.2144 53.8433L39.9997 67.6131ZM17.6318 19.9998L17.989 14.9995L62.0111 14.9995L62.3683 19.9998H17.6318Z\" fill=\"currentColor\"/>", "client portal": "<path d=\"M12.5 60.5H67.5V19.5H39V14.5H72.5V65.5H7.5V14.5H12.5V60.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M51.5 30.5V43.5L42.6543 48.5H49.1836L54 52.8975V57H49V55.1025L47.2441 53.5H32.7559L31 55.1025V57H26V52.8975L30.8164 48.5H37.3457L28.5 43.5V30.5L40 24L51.5 30.5ZM33.5 33.416V40.583L40 44.2568L46.5 40.583V33.416L40 29.7422L33.5 33.416Z\" fill=\"currentColor\"/> <path d=\"M20 19.5H15V14.5H20V19.5Z\" fill=\"currentColor\"/> <path d=\"M28 19.5H23V14.5H28V19.5Z\" fill=\"currentColor\"/> <path d=\"M36 19.5H31V14.5H36V19.5Z\" fill=\"currentColor\"/>", "mortgage": "<path d=\"M50 25.5H33.9286L27.5 32.25V35.5H25L25 40.5H27.5V43.5H25L25 48.5H27.5V51.75L33.9286 58.5H50V53.5H36.0714L32.5 49.75V48.5H43L43 43.5H32.5V40.5H43L43 35.5H32.5V34.25L36.0714 30.5H50V25.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M40.0007 7L70 24V70H10L10.0007 24L40.0007 7ZM15.0006 26.9137L40.0006 12.747L65 26.9136V65H15.0001L15.0006 26.9137Z\" fill=\"currentColor\"/>", "ai": "<path d=\"M44.7619 9.2381L42.5 2L40.2381 9.2381L33 11.5L40.2381 13.7619L42.5 21L44.7619 13.7619L52 11.5L44.7619 9.2381Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M61.0001 6.17676L66.353 17.6466L77.8229 22.9996L66.353 28.3526L61.0001 39.8224L55.6471 28.3525L44.1772 22.9996L55.6471 17.6466L61.0001 6.17676ZM56.0001 22.9996L59.4091 24.5906L61.0001 27.9996L62.591 24.5906L66.0001 22.9996L62.591 21.4086L61.0001 17.9996L59.4091 21.4086L56.0001 22.9996Z\" fill=\"currentColor\"/> <path d=\"M31 11.9502L10 23.5001V56.5001L40.0003 73.0001L70 56.5001V42.0001H65V53.5437L40.0003 67.2937L15 53.5437V26.4564L31 17.6565V11.9502Z\" fill=\"currentColor\"/> <path d=\"M46.7043 52.9996V32.3896H51.8343V52.9996H46.7043Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M37.5243 49.9996L38.7243 52.9996H44.4843L36.3243 32.3896H30.5643L22.4043 52.9996H28.1643L29.3643 49.9996H37.5243ZM35.9343 45.9796H30.9543L33.4443 39.6497L35.9343 45.9796Z\" fill=\"currentColor\"/>", "robot": "<path d=\"M32 8H48V13L32 13V8Z\" fill=\"currentColor\"/> <path d=\"M32 29H27V34H32V29Z\" fill=\"currentColor\"/> <path d=\"M48 29H53V34H48V29Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M22.5 43V58H57.5V43H22.5ZM52.5 48H47.5V53H52.5V48ZM37.5 53V48H42.5V53H37.5ZM32.5 48V53H27.5V48H32.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M48 13H56.875L67 23.0588V32H72V52L67 52V59.9412L56.875 70H23.125L13 59.9412L13 52L8 52V32H13V23.0588L23.125 13H48ZM62 25.1395L54.8135 18H25.1865L18 25.1395V57.8605L25.1865 65H54.8135L62 57.8605V25.1395Z\" fill=\"currentColor\"/>", "security": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M46.5 53.5L49 51V42.5L40.0001 37L31 42.5V51L33.5 53.5V63H46.5V53.5ZM41.5 58V51.4289L44 48.9289V45.3042L40.0001 42.8597L36 45.3042V48.9289L38.5 51.4289V58H41.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M23 27V15.0282L30.5556 7H49.4445L57 15.0282V27H66V73H14V27H23ZM28 17.011L32.716 12H47.284L52 17.011V27H28V17.011ZM19 32V68H61V32H19Z\" fill=\"currentColor\"/>", "compare": "<path d=\"M28.8746 45.6538L45.3341 26.9998L28.8746 8.3457L25.1254 11.6538L36.4601 24.4998H7L7 29.4998H36.4601L25.1254 42.3457L28.8746 45.6538Z\" fill=\"currentColor\"/> <path d=\"M51.1255 34.3462L34.6661 53.0002L51.1255 71.6543L54.8747 68.3462L43.5401 55.5002L73.0001 55.5002V50.5002L43.5401 50.5002L54.8747 37.6543L51.1255 34.3462Z\" fill=\"currentColor\"/>", "dashboard": "<path d=\"M54.4732 27.2547L63.4903 25.4512L62.5097 20.5483L51.5268 22.7449L45.3127 31.6221L37.6385 26.8257L27.2322 37.232L30.7678 40.7676L38.3615 33.1738L46.6873 38.3775L54.4732 27.2547Z\" fill=\"currentColor\"/> <path d=\"M33.5 50.9995V44.9995H28.5V50.9995H33.5Z\" fill=\"currentColor\"/> <path d=\"M40.5 40.9995V50.9995H35.5V40.9995H40.5Z\" fill=\"currentColor\"/> <path d=\"M48.5 50.9995V42.9995H43.5V50.9995H48.5Z\" fill=\"currentColor\"/> <path d=\"M55.5 37.9995V50.9995H50.5V37.9995H55.5Z\" fill=\"currentColor\"/> <path d=\"M63.5 50.9995V31.9995H58.5V50.9995H63.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M73 9.99951V61.9995H42.5V66.9995H56V71.9995H24V66.9995H37.5V61.9995H7V9.99951H73ZM23 14.9995H68V56.9995H23V14.9995ZM18 14.9995H12V56.9995H18V14.9995Z\" fill=\"currentColor\"/>", "uwkluis": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M50 40C50 45.5228 45.5228 50 40 50C34.4772 50 30 45.5228 30 40C30 34.4772 34.4772 30 40 30C45.5228 30 50 34.4772 50 40ZM45 40C45 42.7614 42.7614 45 40 45C37.2386 45 35 42.7614 35 40C35 37.2386 37.2386 35 40 35C42.7614 35 45 37.2386 45 40Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M57.1441 9.00042L45.4055 20.739C43.6861 20.2575 41.8731 20 40 20C38.2653 20 36.5822 20.2208 34.9773 20.6359L23.3414 9L9 23.3412L20.636 34.9772C20.2209 36.5822 20 38.2653 20 40C20 41.8731 20.2575 43.6861 20.739 45.4055L9.00019 57.1443L23.3415 71.4856L35.3665 59.4605C36.8536 59.8133 38.405 60 40 60C41.7347 60 43.4178 59.7792 45.0228 59.364L57.144 71.4853L71.4852 57.1439L59.364 45.0228C59.7792 43.4178 60 41.7347 60 40C60 38.405 59.8133 36.8536 59.4605 35.3664L71.4852 23.3417L57.1441 9.00042ZM23.3413 16.0711L29.9658 22.6955C26.9561 24.4444 24.4445 26.9561 22.6955 29.9657L16.0711 23.3413L23.3413 16.0711ZM16.0713 57.1443L22.8764 50.3392C24.677 53.3151 27.2316 55.7838 30.2752 57.4807L23.3415 64.4145L16.0713 57.1443ZM57.144 64.4142L50.0343 57.3045C53.0439 55.5555 55.5555 53.0439 57.3045 50.0343L64.4141 57.1439L57.144 64.4142ZM64.4142 23.3417L57.4807 30.2752C55.7838 27.2316 53.3151 24.677 50.3392 22.8764L57.1441 16.0715L64.4142 23.3417ZM40 55C48.2843 55 55 48.2843 55 40C55 31.7157 48.2843 25 40 25C31.7157 25 25 31.7157 25 40C25 48.2843 31.7157 55 40 55Z\" fill=\"currentColor\"/>", "calculate": "<path d=\"M58 15H63L63 10H58L58 15Z\" fill=\"currentColor\"/> <path d=\"M31.7678 14.7676L23.5353 23L31.7678 31.2324L28.2322 34.768L19.9998 26.5355L11.7678 34.7676L8.23223 31.232L16.4643 23L8.23223 14.768L11.7678 11.2324L19.9998 19.4645L28.2322 11.232L31.7678 14.7676Z\" fill=\"currentColor\"/> <path d=\"M17 45V55H7V60H17V70H22V60H32V55H22V45H17Z\" fill=\"currentColor\"/> <path d=\"M48 66.5H73V61.5H48V66.5Z\" fill=\"currentColor\"/> <path d=\"M73 53.5H48V48.5H73V53.5Z\" fill=\"currentColor\"/> <path d=\"M63 36H58L58 31H63L63 36Z\" fill=\"currentColor\"/> <path d=\"M48 25.5L73 25.5V20.5L48 20.5V25.5Z\" fill=\"currentColor\"/>", "mail": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M7 67V13H73V67H7ZM12 18H68V24.7601L40 40.6268L12 24.7601V18ZM12 30.5071V62H68V30.5071L40 46.3737L12 30.5071Z\" fill=\"currentColor\"/>", "collaboration": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M21.5001 7L33 13.5V26.5L24.1539 31.5L30.6839 31.5L35.5 35.8973V40H30.5V38.1027L28.7447 36.5L14.2553 36.5001L12.5 38.1027V40H7.5V35.8973L12.3161 31.5001L18.8464 31.5001L10 26.5V13.5L21.5001 7ZM15 16.4173L21.5001 12.7434L28 16.4173V23.5827L21.5001 27.2566L15 23.5827V16.4173Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M58.5001 37L70 43.5V56.5L61.1539 61.5L67.6839 61.5L72.5 65.8973V70H67.5V68.1027L65.7447 66.5L51.2553 66.5001L49.5 68.1027V70H44.5V65.8973L49.3161 61.5001L55.8464 61.5001L47 56.5V43.5L58.5001 37ZM52 46.4173L58.5001 42.7434L65 46.4173V53.5827L58.5001 57.2566L52 53.5827V46.4173Z\" fill=\"currentColor\"/> <path d=\"M14.5 47H19.5V53.9645L26.0355 60.5H33V65.5H23.9645L14.5 56.0355V47Z\" fill=\"currentColor\"/> <path d=\"M60.5 30H65.5V20.9645L56.0355 11.5L47 11.5V16.5L53.9645 16.5L60.5 23.0355V30Z\" fill=\"currentColor\"/>", "alert": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M30 17V10.75L35 7H45L50 10.75V17H60L67 25V43L70 51V64H55V67L49 73H31L25 67V64H10V51L13 43V25L20 17H30ZM35 13.25L36.6667 12H43.3333L45 13.25V17H35V13.25ZM22.2688 22L18 26.8787V43.9067L15 51.9067V59H65V51.9067L62 43.9067V26.8787L57.7312 22H22.2688ZM30 64.9289V64H50V64.9289L46.9289 68H33.0711L30 64.9289Z\" fill=\"currentColor\"/>", "document check": "<path d=\"M36.9999 57.5357L51.7677 42.768L48.2322 39.2324L37 50.4647L31.7677 45.2324L28.2322 48.7679L36.9999 57.5357Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M13 19.9497V73H67V7H26.125L13 19.9497ZM62 68V12H32.5V26.5H18V68H62ZM18.5478 21.5L27.5 12.6674V21.5H18.5478Z\" fill=\"currentColor\"/>", "training": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M33.5001 7L45 13.5V15H70V57H65.5V70H60.5V57H45.8L41 73H26L21.2 57H19.5L19.5 70H14.5L14.5 57H10V15H22V13.5L33.5001 7ZM27 16.4173L33.5001 12.7434L40 16.4173V23.5827L33.5001 27.2566L27 23.5827V16.4173ZM22 20H15V52H20V40L27 35H40L45.2295 38.7353L57.7324 26.2324L61.268 29.768L47 44.0359V52H65V20H45V26.5L33.5001 33L22 26.5V20ZM28.6023 40L25 42.5731V52.2662L29.7202 68H37.2798L42 52.2662V42.5731L38.3977 40H28.6023Z\" fill=\"currentColor\"/>", "rocket": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M40.0001 18L49 23V33L40.0001 38L31 33V23L40.0001 18ZM36 25.942L40.0001 23.7198L44 25.942V30.058L40.0001 32.2802L36 30.058V25.942Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M51.7892 63L69.5 63.0005V46.9794L58.7285 39.1252L60 28L57 17L40 7L23 17L20 28L21.2715 39.1252L10.5 46.9794V63.0005L28.2108 63L27.228 72.5H52.7719L51.7892 63ZM54.9231 28.3878L51.5389 58H42.5V41H37.5V58H28.4611L25.0769 28.3878L27.2886 20.2782L40 12.8009L52.7114 20.2782L54.9231 28.3878ZM56.5714 58.0005L58.0757 44.8372L64.5 49.5216V58.0005H56.5714ZM23.4286 58.0005L21.9243 44.8372L15.5 49.5216V58.0005H23.4286ZM33.2375 63H46.7625L47.228 67.5H32.772L33.2375 63Z\" fill=\"currentColor\"/>", "financial planning": "<path d=\"M48 40.5H38.6221L36.5 42.8877V46H43V51H36.5V54.1113L38.6221 56.5H48V61.5H36.377L31.5 56.0127V51H29V46H31.5V40.9873L36.377 35.5H48V40.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M25.5 13H54.5V7H59.5V13H70V70H10V13H20.5V7H25.5V13ZM15 65H65V33H15V65ZM15 28H65V18H15V28Z\" fill=\"currentColor\"/>", "target": "<path d=\"M51.3164 13.2236L48.3818 17.3154L40 12.7061L15 26.4551V53.5439L40 67.293L65 53.5439V32.125H70V56.5L40 73L10 56.5V23.5L40 7L51.3164 13.2236Z\" fill=\"currentColor\"/> <path d=\"M45.6582 21.1113L42.7227 25.2031L40 23.7061L25 31.9551V48.0439L40 56.293L55 48.0439V37.3369L60 34.7305V51L40 62L20 51V29L40 18L45.6582 21.1113Z\" fill=\"currentColor\"/> <path d=\"M40 34.7061L35 37.4551V42.5439L40 45.293L44.9941 42.5469L45 42.5498L50 39.9434V45.5L40 51L30 45.5V34.5L40 29V34.7061Z\" fill=\"currentColor\"/> <path d=\"M67 9.46484L71.2324 5.23242L74.7676 8.76758L70.5352 13H78L70 21H62.5352L41.7676 41.7676L38.2324 38.2324L59 17.4648V10L67 2V9.46484Z\" fill=\"currentColor\"/>", "sign": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M27.8577 9.32715L24.1412 12.672L35.595 25.3985L40.5445 15.4996H46.0824L28.9036 52.5H6.99939V57.5H26.5822L20.0824 71.4996H38.6092L44.9726 57.5H50.9579L46.1915 68.4996H65.9994V63.4996H53.8074L56.4072 57.5H72.9994V52.5H58.5739L66.8074 33.4996H50.3896L41.7531 52.5H34.4162L53.9165 10.4996H37.4543L34.4038 16.6006L27.8577 9.32715ZM32.0948 57.5L27.9165 66.4996H35.3896L39.4804 57.5H32.0948ZM47.2454 52.5H53.1246L59.1915 38.4996H53.6092L47.2454 52.5Z\" fill=\"currentColor\"/> <path d=\"M5.22266 30.7588L11.5273 37.0001L5.22278 43.2412L8.77612 46.7588L15.0806 40.5177L21.2227 46.598L24.776 43.0804L18.634 37.0001L24.7761 30.9197L21.2228 27.402L15.0806 33.4825L8.776 27.2412L5.22266 30.7588Z\" fill=\"currentColor\"/>", "add": "<path d=\"M37.5 52.5V42.5H27.5V37.5H37.5V27.5H42.5V37.5H52.5V42.5H42.5V52.5H37.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M40.0003 7L70 23.5V56.5L40.0003 73L10 56.5V23.5L40.0003 7ZM15 26.4564L40.0003 12.7064L65 26.4563V53.5437L40.0003 67.2936L15 53.5436V26.4564Z\" fill=\"currentColor\"/>", "delete": "<path d=\"M27.6107 59L25.5624 29H30.5741L32.6223 59H27.6107Z\" fill=\"currentColor\"/> <path d=\"M52.3893 59L54.4376 29H49.4259L47.3777 59H52.3893Z\" fill=\"currentColor\"/> <path d=\"M42.5 29V59H37.5V29H42.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M49.5 11.2135V18H70V23H65.5312L61.125 70H18.875L14.4688 23H10V18H30.5V11.2135L35.6988 7.5H44.3012L49.5 11.2135ZM44.5 13.7865V18H35.5V13.7865L37.3012 12.5H42.6988L44.5 13.7865ZM60.5093 23H19.4907L23.4282 65H56.5718L60.5093 23Z\" fill=\"currentColor\"/>", "upload": "<path d=\"M40 6.46436L21.2322 25.2321L24.7678 28.7677L37.5 16.0354V52.9999H42.5V16.0354L55.2322 28.7677L58.7678 25.2321L40 6.46436Z\" fill=\"currentColor\"/> <path d=\"M15.5 39.9999V55.8394L24.1605 64.4999H55.8395L64.5 55.8394V39.9999H69.5V57.9104L57.9105 69.4999H22.0895L10.5 57.9104V39.9999H15.5Z\" fill=\"currentColor\"/>", "download": "<path d=\"M21.2323 33.7673L40.0001 52.535L58.7678 33.7673L55.2323 30.2317L42.5001 42.964V9.99951L37.5001 9.99951L37.5001 42.964L24.7678 30.2317L21.2323 33.7673Z\" fill=\"currentColor\"/> <path d=\"M15.5 39.9999V55.8394L24.1605 64.4999H55.8395L64.5 55.8394V39.9999H69.5V57.9104L57.9105 69.4999H22.0895L10.5 57.9104V39.9999H15.5Z\" fill=\"currentColor\"/>", "print": "<path d=\"M53 33H63V28H53V33Z\" fill=\"currentColor\"/> <path d=\"M50 52H30V47H50V52Z\" fill=\"currentColor\"/> <path d=\"M30 63H50V58H30V63Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M20 7V20H7V56H20V73H60V56H73V20H60V7H20ZM55 12H25V20H55V12ZM60 51H68V25H12V51H20V42H17V37H63V42H60V51ZM25 68V42H55V68H25Z\" fill=\"currentColor\"/>", "info": "<path d=\"M42.5 26V33L37.5 33V26L42.5 26Z\" fill=\"currentColor\"/> <path d=\"M37.5 53V37H42.5V53H37.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M40.0003 7L70 23.5V56.5L40.0003 73L10 56.5V23.5L40.0003 7ZM15 26.4564L40.0003 12.7064L65 26.4563V53.5437L40.0003 67.2936L15 53.5436V26.4564Z\" fill=\"currentColor\"/>", "contract": "<path d=\"M55 64.5H37V59.5H55V64.5Z\" fill=\"currentColor\"/> <path d=\"M24 35.5H53V30.5H24V35.5Z\" fill=\"currentColor\"/> <path d=\"M38 43.5H24V38.5H38V43.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M48.7666 52.3214C48.935 51.8937 49.1014 51.4712 49.356 50.9053C49.816 50.1028 50.1571 49.7413 50.3389 49.5855C50.3894 49.6273 50.452 49.6841 50.5275 49.7608C50.9567 50.197 51.4137 50.9123 51.8276 51.7423C52.2259 52.5409 52.5075 53.2889 52.6338 53.6593L57.3662 52.0456C57.1863 51.5179 56.8226 50.5547 56.3021 49.5109C55.7972 48.4986 55.0621 47.2404 54.0913 46.2538C53.1505 45.2977 51.5276 44.1586 49.4258 44.5918C47.4595 44.9971 46.0334 46.6083 44.9449 48.5479L44.893 48.6403L44.8492 48.7367C44.5961 49.2933 44.3869 49.8045 44.21 50.2469C44.1568 50.3799 44.1084 50.502 44.0633 50.6157L43.9748 50.8384C43.6285 50.5969 43.1921 50.2687 42.6423 49.8289C41.8811 48.8665 40.797 48.1263 39.4079 48.0338C37.9579 47.9372 36.7253 48.5889 35.8303 49.3206C34.063 50.7652 32.6195 53.3019 31.6338 56.1927L36.3662 57.8064C37.1951 55.3755 38.2119 53.8682 38.9354 53.2417L38.9661 53.2867L39.2509 53.5175C40.5003 54.5301 41.5927 55.3369 42.5484 55.8088C43.4946 56.2759 45.0055 56.7468 46.4809 55.825C47.0993 55.4386 47.4974 54.9235 47.7526 54.5197C48.0085 54.1147 48.2084 53.6787 48.367 53.3061C48.5235 52.9385 48.6456 52.6285 48.7666 52.3214ZM50.1765 49.4773C50.1765 49.4773 50.1852 49.4787 50.2037 49.4888C50.1859 49.4836 50.1765 49.4773 50.1765 49.4773Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M13 19.9497V73H67V59.2077L74.8915 11.8589L67 10.8223V7H26.125L13 19.9497ZM62 68V12H32.5V26.5H18V68H62ZM18.5478 21.5H27.5V12.6674L18.5478 21.5ZM69.1086 16.1422L67 28.7939V15.8652L69.1086 16.1422Z\" fill=\"currentColor\"/> <path d=\"M22.292 73.0004L63.555 79.8775L64.7012 73.0004H59.6323L59.4451 74.1236L52.7058 73.0004H22.292Z\" fill=\"currentColor\"/>", "person-add": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M40.0002 6L57 15.5V34.5L40.0002 44L23 34.5V15.5L40.0002 6ZM28 18.4336L40.0002 11.7277L52 18.4336V31.5664L40.0002 38.2723L28 31.5664V18.4336Z\" fill=\"currentColor\"/> <path d=\"M62.9833 58.5114V54.9354H58.9273V50.7354H55.0873V54.9354H51.0073V58.5114H55.0873V62.7113H58.9273V58.5114H62.9833Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M23.3333 47H40L57.0002 37.5L74 47V66L57.0002 75.5L47.158 70H10L23.3333 47ZM26.2142 52H40V65H18.678L26.2142 52ZM57.0002 43.2277L45 49.9336V63.0664L57.0002 69.7723L69 63.0664V49.9336L57.0002 43.2277Z\" fill=\"currentColor\"/>", "chevron": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M44.898 24.8989L48.4335 28.4345L36.8679 40L48.4335 51.5656L44.898 55.1011L29.7969 40L44.898 24.8989Z\" fill=\"currentColor\"/>", "copy": "<path d=\"M21 40L45 40V35L21 35V40Z\" fill=\"currentColor\"/> <path d=\"M45 50L21 50V45L45 45V50Z\" fill=\"currentColor\"/> <path d=\"M21 60L45 60V55L21 55V60Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M56 70V56H70V10H24V24H10V70H56ZM29 15H65V51H56V24H29V15ZM51 29H15V65H51V29Z\" fill=\"currentColor\"/>", "save": "<path d=\"M48 53.5H32V48.5H48V53.5Z\" fill=\"currentColor\"/> <path d=\"M32 61.5H48V56.5H32V61.5Z\" fill=\"currentColor\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10 70H70V27L56 13H10V70ZM15 18V65H23V40H57V65H65V29.0711L53.9289 18H50V34H23V18H15ZM52 65H28V45H52V65ZM28 18V29H45V18H41.5V27H36.5V18H28Z\" fill=\"currentColor\"/>", "add on": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M60 39H67V20H54V15L49 10H35L30 15V20H17V33H12L7 38V52L12 57H17V70H36V63L39.5 60H44.5L48 63.3333V70H67V51H60L57 47V42.6667L60 39ZM62 56H57.5L52 48.6667V40.8818L57.6306 34H62V25H49V17.0711L46.9289 15H37.0711L35 17.0711V25H22V38H14.0711L12 40.0711V49.9289L14.0711 52H22V65H31V60.7003L37.6504 55H46.5L53 61.1905V65H62V56Z\" fill=\"currentColor\"/>"};
+
+/* =================== helpers =================== */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl = s => esc(s).replace(/\n/g,'<br>');
+const icon = (n, cls='i') => `<svg class="${cls}" viewBox="0 0 80 80" aria-hidden="true">${ICONS[n]||ICONS.info}</svg>`;
+const EURF = new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+const eur = v => EURF.format(v||0).replace(/ /g,' ').replace('€ ','€ ');
+const NUMF = new Intl.NumberFormat('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtInput = v => (v===null||v===undefined||v==='') ? '' : NUMF.format(v);
+const parseEur = s => { s=String(s||'').replace(/[€\s]/g,''); if(!s) return null; s=s.replace(/\./g,'').replace(',','.'); const n=parseFloat(s); return isNaN(n)?null:n; };
+const pct = v => String(v).replace('.',',')+'%';
+const ASK = '<span class="ask">op aanvraag</span>';
+const price = v => v===null||v===undefined ? ASK : eur(v);
+const MAAND = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const dLong = iso => { if(!iso) return '…'; const [y,m,d]=iso.split('-').map(Number); return `${d} ${MAAND[m-1]} ${y}`; };
+const dShort = iso => { if(!iso) return '…'; const [y,m,d]=iso.split('-'); return `${d}-${m}-${y}`; };
+const year = iso => iso ? iso.slice(0,4) : '…';
+const months = (a,b) => { if(!a||!b) return 0; const d=(new Date(b)-new Date(a))/864e5+1; return Math.max(0,Math.round(d/30.4375)); };
+const inPer = m => m>0 && m%12===0 ? `${m/12} jaar` : `${m} maanden`;
+const uid = () => Math.random().toString(36).slice(2,9);
+const clone = o => JSON.parse(JSON.stringify(o));
+const todayISO = () => { const t=new Date(); return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const plusDays = (iso,n) => { const t=new Date(iso); t.setDate(t.getDate()+n); return t.toISOString().slice(0,10); };
+
+/* =================== catalogus =================== */
+const TYPES = {
+  adviseur:{label:'Adviseurgebruiker', short:'Adviseur', cls:'adv', sub:'Incl. adviespakket en CRM',
+    desc:'Adviespakket en CRM: de volledige advies- en bemiddelstraat, hypotheek én verzekeren.'},
+  standaard:{label:'Standaardgebruiker', short:'Standaard', cls:'std', sub:'Back-office en CRM, zonder adviespakket',
+    desc:'Volledig klantdossier en CRM, inclusief bemiddeling, polisadministratie, mutaties en nazorg. Zonder adviespakket.'},
+  crm:{label:'CRM-gebruiker', short:'CRM', cls:'crm', sub:'CRM met leesrechten op dossiers',
+    desc:'Het lichtste gebruikerstype, voor ondersteunende medewerkers zoals office manager, secretaresse of receptie. Werkt met mail, agenda, dossiers en contactgegevens in het CRM en kan hypotheek- en verzekeringsdossiers inzien. Geen wijzigingen in die dossiers, geen adviespakket, bemiddeling of polisadministratie.'}
+};
+const GROUPS = ['Adviseurs','Binnendienst','Management','Overig'];
+
+const PAKKETTEN = {
+  vhc:{naam:'eBlinqx V&H Compleet', kort:'hypotheek én verzekeren in één platform, voor adviseurs en binnendienst', kop:'Hypotheek én verzekeren in één pakket', dossiers:'1.000',
+    intro:'V&H Compleet is het meest complete pakket van eBlinqx: hypotheek, verzekeren, volmacht, makelaardij en CRM in één systeem. Adviespakket, CRM, klantportaal en signalen zitten in dezelfde omgeving, in hetzelfde klantdossier, voor adviseurs én binnendienst. Mail van klanten wordt met AI automatisch gekoppeld aan het juiste dossier en product, en met Quinn Mail staat er direct een conceptantwoord klaar.',
+    cards:['hyp','verz'], waarde2:['Hypotheek én verzekeren','<b>Hypotheek:</b> adviessoftware, bemiddeling, klantportaal en HDN.<br><b>Verzekeren:</b> premie- en voorwaardenvergelijking, activeren, muteren en prolongeren. Koppelingen met Aplaza, ADN en schadeformulieren.']},
+  hyp:{naam:'eBlinqx Hypotheek', kort:'van inventarisatie tot aanvraag en beheer van hypotheekdossiers in één platform', kop:'Van oriëntatie tot passeren in één omgeving', dossiers:'500',
+    intro:'eBlinqx Hypotheek begeleidt het complete hypotheektraject: van inventarisatie en advies tot aanvraag, passeren en beheer van het dossier. Inclusief CRM, klantportaal en signalen, zodat elke klant na het passeren in beeld blijft.',
+    cards:['hyp','crm'], waarde2:['Hypotheekadvies van A tot Z','Oriëntatie, advies, bemiddeling en nazorg in één dossier, met HDN, geldverstrekkervergelijking en een adviesrapport in eigen huisstijl.']},
+  verz:{naam:'eBlinqx Verzekering', kort:'particulier en zakelijk schadebeheer in één platform', kop:'Particulier en zakelijk schadebeheer', dossiers:'op aanvraag',
+    intro:'eBlinqx Verzekering ondersteunt het volledige beheer van particuliere en zakelijke schadeverzekeringen: polissen, mutaties, prolongatie en incasso, gekoppeld aan één klantdossier en CRM.',
+    cards:['verz','crm'], waarde2:['Verzekeren zonder omwegen','Premie- en voorwaardenvergelijking, activeren, muteren en prolongeren vanuit hetzelfde klantdossier, met koppelingen naar Aplaza en ADN.']},
+  volm:{naam:'eBlinqx Verzekering Volmacht', kort:'volmachtprocessen gefaciliteerd vanuit één omgeving', kop:'Volmachtprocessen in één omgeving', dossiers:'op aanvraag',
+    intro:'eBlinqx Verzekering Volmacht faciliteert de volmachtprocessen vanuit één omgeving, naast het reguliere beheer van polissen, mutaties en prolongatie. Premievergelijk Basis is inbegrepen.',
+    cards:['verz','crm'], waarde2:['Volmacht en beheer samen','Volmachtprocessen, polisadministratie, mutaties en prolongatie in dezelfde omgeving en hetzelfde klantdossier.']},
+  crm:{naam:'eBlinqx CRM', kort:'één klantbeeld voor het hele kantoor', kop:'Eén klantbeeld voor het hele kantoor', dossiers:'op aanvraag',
+    intro:'eBlinqx CRM geeft het hele kantoor één klantbeeld: documentbeheer, workflows, taken en realtime rapportages, met HDN en geldverstrekkers ingebouwd. Beschikbaar in de varianten Start en Expert.',
+    cards:['crm','portaal'], waarde2:['Eén klantbeeld','Mail, agenda, taken, documenten en workflows gekoppeld aan klant en dossier, voor het hele team.']}
+};
+const PCARDS = {
+  hyp:{t:'Hypotheek', i:'mortgage', p:'Adviseren, bemiddelen, aanvragen en nazorg in één omgeving, van advies tot passeren. Geïntegreerde bemiddelstraat, Procesversneller (Ockto) voor inkomen, pensioen, woning en verplichtingen in één keer, automatische dossiervorming en AI-documentcheck. Met Quinn AdviesCoach wordt het klantprofiel opgebouwd en het adviesrapport onderbouwd opgesteld; de adviseur controleert, beslist en ondertekent.'},
+  verz:{t:'Verzekeren', i:'insurance', p:'Premie- en voorwaardenvergelijking, verzekeringen activeren, muteren en prolongeren vanuit hetzelfde klantdossier. Koppelingen met Aplaza en ADN, schadeformulieren in het dossier en schademelding door de klant via het portaal. Bij elke hypotheekklant zie je direct welke verzekeringen passen of nog ontbreken.'},
+  crm:{t:'CRM', i:'collaboration', p:'Eén klantbeeld voor het hele kantoor: documentbeheer, workflows, taken en realtime rapportages. HDN en geldverstrekkers zijn ingebouwd, zodat niemand dubbel hoeft in te voeren.'},
+  portaal:{t:'Klantportaal', i:'client portal', p:'Een veilig klantportaal en app (iOS en Android) in eigen huisstijl. Klanten leveren documenten aan, volgen de voortgang en melden schade.'}
+};
+
+const MODULES = [
+  {id:'advies', t:'Hypotheekadvies Compleet', i:'mortgage', p:'Het adviestraject in drie lagen.', ul:['Oriëntatie: haalbaarheidscheck, premies AO/WW/ORV en een rapport met eigen logo','Advies: inventarisatie, klantprofiel, geldverstrekkervergelijking, adviesrapport en HDN-offerte','Mijn omgeving: afspraakbevestiging, online klantprofiel, documenten opvragen en HDN-statusberichten']},
+  {id:'crm', t:'CRM', i:'collaboration', p:'Eén klantbeeld voor het hele kantoor.', ul:['Documentbeheer en workflows','Realtime rapportages','HDN en geldverstrekkers ingebouwd']},
+  {id:'signalen', t:'Signalen', i:'alert', p:'Kansen en risico’s in de bestaande portefeuille automatisch in beeld.', ul:['Einde rentevast, oversluitkansen en topafslag','Verhuizen, verduurzamen en ORV','Naderend pensioen, en zelf signalen maken']},
+  {id:'portaal', t:'Klantportaal & app', i:'client portal', p:'Veilig samenwerken met de klant, in eigen huisstijl.', ul:['App voor iOS en Android','Onboarding in zes stappen','Documenten veilig aanleveren in plaats van per mail']},
+  {id:'premie', t:'Premievergelijk', i:'compare', p:'Basis is inbegrepen bij V&H Compleet, Provinciaal en Volmacht, met 15 productvergelijkingen en aanvragen.', ul:['Vergelijken en automatisch invullen','Digitale aanvraag- en inventarisatiestraat','Uitbreidbaar met extra bundels en webmodule']},
+  {id:'checkups', t:'Check-ups', i:'document check', p:'Gestructureerd periodiek klantcontact.', ul:['Twintig check-up-scans: zakelijk, hypotheek, AOV en particulier','Nazorg-scanformulier voor de klant']},
+  {id:'service', t:'Serviceabonnementen & incasso', i:'contract', p:'Terugkerende dienstverlening als product vastleggen.', ul:['Contract als product','Incasso en indexering','Onderhoudsworkflow']},
+  {id:'campagnes', t:'Campagnes & kansen', i:'target', p:'Eigen campagnes op basis van klant- en productdata, zodat kansen in de portefeuille zichtbaar worden en worden opgevolgd.', ul:[]},
+  {id:'rekentools', t:'Rekentools & WebsiteTools', i:'calculate', p:'Rekentools op de eigen website, ook buiten kantoortijd.', ul:['22 consumententools','Maximale hypotheek, hypotheekcheck en inventarisatieformulier','Renteoverzicht en top 5 voor de website']},
+  {id:'ai', t:'AI in eBlinqx', i:'ai', p:'AI die meewerkt in het dossier; de adviseur houdt de regie.', ul:['Blinqx AI Mail: mail koppelen aan het juiste dossier en een conceptantwoord klaarzetten','AI Core: polissen beoordelen en schadeafhandeling versnellen','Blurrify: documentcontrole en spraak-naar-tekst']},
+  {id:'finrust', t:'FinRust', i:'financial planning', p:'Add-on voor financiële planning.', ul:['Planning en advies','Automatisch actief klantbeheer']},
+  {id:'training', t:'Starttraining & consultancy', i:'training', p:'Een goede start en hulp waar nodig.', ul:['Starttraining van één tot drie dagdelen, afhankelijk van de variant (apart gefactureerd)','Consultancy via strippenkaart of een vast aantal uren per maand']}
+];
+
+const ADDON_CATALOG = [
+  {key:'ockto', naam:'Ockto Procesversneller Basis', sub:'288 sessies per jaar', lijst:42, actie:0, eenheid:'pm', icon:'uwkluis', on:true,
+    oms:'288 sessies per jaar voor het hele kantoor. Inkomen, pensioen, woning en verplichtingen in één keer uit UwKluis. Brondata per onderwerp naast het dossier, afwijkingen rood gemarkeerd. Per veld, per sectie of alles in één keer overnemen.'},
+  {key:'aicredits', naam:'AI Credits', sub:'1.000 credits per maand, onder meer voor Quinn Mail', lijst:50, actie:0, eenheid:'pm', icon:'ai', on:true,
+    oms:'1.000 credits per maand: tegoed voor de AI-functies in eBlinqx. Elke AI-actie verbruikt credits. Hiermee draait Quinn Mail voor het hele kantoor, plus samenvatten en controleren in het dossier.'},
+  {key:'websitetools', naam:'WebsiteTools Pro', sub:'Incl. 150 sessies', lijst:85, actie:0, eenheid:'pm', icon:'dashboard', on:true,
+    oms:'150 sessies inbegrepen. Rekentools op de eigen website, ook buiten kantoortijd. Leadformulieren komen direct binnen, klanten komen beter voorbereid naar het eerste gesprek en de site oogt professioneel zonder eigen ontwikkelwerk.'},
+  {key:'kyc', naam:'PEP- en sanctiecheck (KYC) Small', sub:'250 checks per jaar · extra checks € 1,50 per check', lijst:50, actie:25, eenheid:'pm', icon:'security', on:true,
+    oms:'Bundel Small: 250 checks per jaar, extra check € 1,50. Via Hyarchis direct vanuit het klantdossier; helpt bij de screeningsplicht uit de Wwft en de Sanctiewet. Vastgelegd en controleerbaar spoor, zonder los portaal of handmatig archiveren.'},
+  {key:'quinnmail', naam:'Quinn Mail', sub:'Draait op de AI Credits, geen aparte licentie', lijst:0, actie:0, eenheid:'ai', icon:'mail', on:true,
+    oms:'Herkent binnenkomende mails en bijlagen en koppelt ze automatisch aan de juiste klant en het juiste dossier, maakt de bijbehorende taken aan en zet direct een conceptantwoord klaar. De medewerker checkt, past aan en verstuurt. Volledige audit trail van mail, bestanden en AI-uitkomsten.'},
+  {key:'adviescoach', naam:'Quinn AdviesCoach · pay per use', sub:'Alleen betalen voor wat je gebruikt', lijst:50, actie:25, eenheid:'credit', icon:'robot', on:true,
+    oms:'Module bovenop eBlinqx Hypotheekadvies, werkt mee in het bestaande dossier. Bouwt het klantprofiel op, signaleert aandachtspunten tijdens het advies en stelt een onderbouwde adviessamenvatting op. AdviesCoach signaleert, de adviseur beslist en ondertekent. De kantoorhouder zet het zelf aan of uit.'},
+  {key:'premieextra', naam:'Extra premievergelijk', sub:'Aanvullende bundels bovenop Premievergelijk Basis', lijst:null, actie:null, eenheid:'pm', icon:'compare', on:false,
+    oms:'Maandelijkse bundels op basis van het aantal vergelijkingen, met optionele modules voor productiviteit, de aanvraagstraat en een webmodule.'},
+  {key:'finrust', naam:'FinRust', sub:'Financiële planning en actief klantbeheer', lijst:null, actie:null, eenheid:'pm', icon:'financial planning', on:false,
+    oms:'Twee proposities: financiële planning en advies, en automatisch actief klantbeheer.'},
+  {key:'handtekening', naam:'Digitale handtekening', sub:'Documenten digitaal laten ondertekenen', lijst:null, actie:null, eenheid:'pm', icon:'sign', on:false,
+    oms:'Klanten ondertekenen documenten digitaal vanuit het portaal; het ondertekende stuk komt direct in het dossier.'},
+  {key:'aicore', naam:'AI Core', sub:'Polissen beoordelen, schadeafhandeling versnellen', lijst:null, actie:null, eenheid:'pm', icon:'insurance', on:false,
+    oms:'Beoordeelt polissen en versnelt de schadeafhandeling met AI, binnen het bestaande dossier.'},
+  {key:'blurrify', naam:'Blurrify', sub:'Documentcontrole en spraak-naar-tekst', lijst:null, actie:null, eenheid:'pm', icon:'document check', on:false,
+    oms:'Documentcontrole en spraak-naar-tekst, zodat gespreksverslagen en dossierstukken sneller op orde zijn.'}
+];
+
+const SECTIES = [
+  ['kpis','Kerncijfers onder de titel'],['rollen','Gebruikersrollen'],['team','Bezetting'],['pakket','Wat is het pakket'],
+  ['prijs','Prijsopbouw'],['addons','Add-ons in detail'],['aanbod','Actie-aanbod'],['staffel','Staffelkorting'],
+  ['brochure','Modules uit de brochure'],['waarde','Wat het oplevert'],['vervolg','Vervolgstappen & akkoord'],['voorwaarden','Goed om te weten'],['bijlage','Bijlage gebruikersoverzicht']
+];
+
+function blank(){
+  const t = todayISO(), y = Number(t.slice(0,4))+1;
+  return {
+    klant:{kantoor:'', plaats:'', tav:'', tavFunctie:'', datum:t, start:`${y}-01-01`, eind:`${y+2}-12-31`, geldig:plusDays(t,30), bestaand:true, huidig:'', lead:''},
+    am:{naam:'', functie:'Accountmanager', email:'', tel:''},
+    pakket:'vhc', licentie:660, licIncl:2,
+    tarief:{adviseur:275, standaard:220, crm:55},
+    medewerkers:[],
+    addons:ADDON_CATALOG.map(a=>({...clone(a), id:uid()})),
+    actie:{on:true, deadline:plusDays(t,90)},
+    staffel:{on:false, noun:'kantoren', telmoment:'', tiers:[{pct:2.5,min:20},{pct:5,min:25},{pct:7.5,min:30}]},
+    modules:{advies:true, signalen:true, portaal:true, premie:true, ai:true, training:true},
+    secties:Object.fromEntries(SECTIES.map(([k])=>[k,true])),
+    voorwaarden:'Alle bedragen zijn per maand en exclusief btw. Dit voorstel is vrijblijvend en geldig tot de genoemde datum. Prijzen van add-ons van derden kunnen tussentijds wijzigen.'
+  };
+}
+function demo(){
+  const s = blank();
+  Object.assign(s.klant,{kantoor:'Voorbeeld Financieel Advies B.V.', plaats:'Utrecht', tav:'Sanne de Vries en Pieter Bakker', tavFunctie:'Directie', bestaand:true,
+    huidig:'Het huidige contract loopt af op 31-12-'+(Number(year(s.klant.start))-1)+', zonder automatische verlenging. Wij begeleiden de overgang, zodat jullie per '+dShort(s.klant.start)+' zonder onderbreking doorwerken.'});
+  Object.assign(s.am,{naam:'Naam accountmanager', email:'', tel:''});
+  s.medewerkers = [
+    ['Sanne de Vries','Directeur + hypotheekadviseur','Adviseurs','adviseur',true],
+    ['Pieter Bakker','Directeur + hypotheekadviseur','Adviseurs','adviseur',true],
+    ['Lotte Jansen','Hypotheekadviseur','Adviseurs','adviseur',false],
+    ['Ahmed El Amrani','Hypotheekadviseur','Adviseurs','adviseur',false],
+    ['Kim Visser','Hypotheekadviseur','Adviseurs','adviseur',false],
+    ['Femke Smit','Persoonlijk adviseur V&H','Binnendienst','standaard',false],
+    ['Daan Mulder','Klantadviseur','Binnendienst','crm',false],
+    ['Iris de Boer','Office manager','Binnendienst','crm',false]
+  ].map(([naam,functie,groep,type,inLic])=>({id:uid(),naam,functie,groep,type,inLic}));
+  s.staffel.on = true;
+  return s;
+}
+
+let S = demo();
+
+/* =================== berekening =================== */
+function calc(){
+  const r = {n:S.medewerkers.length, lic:[], cnt:{adviseur:0,standaard:0,crm:0}, licExtra:0};
+  let freeLeft = S.licIncl;
+  S.medewerkers.forEach(m=>{
+    m._free = false;
+    if(m.inLic && freeLeft>0){ m._free=true; freeLeft--; r.lic.push(m); }
+    else { r.cnt[m.type]++; if(m.inLic) r.licExtra++; }
+  });
+  const T = S.tarief;
+  r.licPrice = S.licentie;
+  r.usersAsk = ['adviseur','standaard','crm'].some(k=>r.cnt[k]>0 && (T[k]===null));
+  r.sub = (S.licentie||0) + ['adviseur','standaard','crm'].reduce((a,k)=>a + r.cnt[k]*(T[k]||0),0);
+  r.subAsk = S.licentie===null || r.usersAsk;
+  const act = S.actie.on;
+  r.addons = S.addons.filter(a=>a.on);
+  r.aoList=0; r.aoPay=0; r.aoAsk=false;
+  r.addons.forEach(a=>{
+    a._pay = act ? (a.actie ?? a.lijst) : a.lijst;
+    if(a.eenheid!=='pm') return;
+    if(a.lijst===null && a._pay===null){ r.aoAsk=true; return; }
+    r.aoList += (a.lijst ?? a._pay ?? 0);
+    r.aoPay  += (a._pay ?? 0);
+  });
+  r.total = r.sub + r.aoPay;
+  r.ask = r.subAsk || r.aoAsk;
+  r.months = months(S.klant.start, S.klant.eind);
+  r.year = r.total*12;
+  r.contract = r.total*r.months;
+  r.save = act ? r.aoList - r.aoPay : 0;
+  r.credit = r.addons.filter(a=>a.eenheid==='credit');
+  r.groups = GROUPS.concat([...new Set(S.medewerkers.map(m=>m.groep))].filter(g=>!GROUPS.includes(g))).filter(g=>S.medewerkers.some(m=>m.groep===g));
+  return r;
+}
+const userPrice = m => m._free ? null : S.tarief[m.type];
+
+/* =================== editor =================== */
+function fld(label, path, opts={}){
+  const v = get(path); const type = opts.type||'text';
+  if(type==='eur') return `<label class="f"><span>${label}</span><input type="text" inputmode="decimal" class="eur" data-p="${path}" data-t="eur" value="${fmtInput(v)}" placeholder="op aanvraag"></label>`;
+  if(type==='area') return `<label class="f"><span>${label}</span><textarea data-p="${path}" rows="${opts.rows||3}" placeholder="${esc(opts.ph||'')}">${esc(v)}</textarea></label>`;
+  if(type==='select') return `<label class="f"><span>${label}</span><select data-p="${path}">${opts.options.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+  if(type==='check') return `<label class="chk"><input type="checkbox" data-p="${path}"${v?' checked':''}> ${label}</label>`;
+  return `<label class="f"><span>${label}</span><input type="${type}" data-p="${path}" ${type==='number'?'data-t="num" step="any"':''} value="${esc(v)}" placeholder="${esc(opts.ph||'')}"></label>`;
+}
+function get(path){ return path.split('.').reduce((o,k)=>o==null?o:o[k], S); }
+function set(path, val){ const ks=path.split('.'); const last=ks.pop(); const o=ks.reduce((o,k)=>o[k], S); o[last]=val; }
+const step = (n, title, hint, body, open=false) => `<details class="step"${open?' open':''}><summary><span class="n">${n}</span>${title}<span class="hint">${hint||''}</span><span class="chev">${icon('chevron')}</span></summary><div class="body">${body}</div></details>`;
+
+function renderEditor(){
+  const ed = $('#editor');
+  const openSet = new Set([...ed.querySelectorAll('details.step')].map((d,i)=>d.open?i:-1).filter(i=>i>=0));
+  const first = !ed.children.length;
+  const r = calc();
+  const P = PAKKETTEN[S.pakket];
+
+  const s1 = `
+    ${fld('Naam kantoor','klant.kantoor',{ph:'Bijv. Kantoor Financieel Advies B.V.'})}
+    <div class="row2">${fld('Plaats','klant.plaats')}${fld('Datum offerte','klant.datum',{type:'date'})}</div>
+    <div class="row2">${fld('Ter attentie van','klant.tav',{ph:'Namen contactpersonen'})}${fld('Functie','klant.tavFunctie',{ph:'Bijv. Directie'})}</div>
+    <div class="row3">${fld('Ingangsdatum','klant.start',{type:'date'})}${fld('Einddatum','klant.eind',{type:'date'})}${fld('Geldig tot','klant.geldig',{type:'date'})}</div>
+    ${fld('Bestaande eBlinqx-klant (team is al getraind)','klant.bestaand',{type:'check'})}
+    ${fld('Huidige situatie / overstap (optioneel)','klant.huidig',{type:'area',rows:2,ph:'Bijv. Het huidige contract loopt af op …'})}
+    ${fld('Eigen introtekst (leeg = automatisch)','klant.lead',{type:'area',rows:3})}
+    <div class="row2" style="margin-top:6px">${fld('Accountmanager','am.naam')}${fld('Functie','am.functie')}</div>
+    <div class="row2">${fld('E-mail','am.email',{type:'email'})}${fld('Telefoon','am.tel',{type:'tel'})}</div>`;
+
+  const s2 = `
+    ${fld('Pakket','pakket',{type:'select',options:Object.entries(PAKKETTEN).map(([k,p])=>[k,p.naam])})}
+    <div class="row2">${fld('Kantoorlicentie p.m.','licentie',{type:'eur'})}${fld('Gebruikers in licentie','licIncl',{type:'number'})}</div>
+    <div class="row3">${fld('Adviseur p.m.','tarief.adviseur',{type:'eur'})}${fld('Standaard p.m.','tarief.standaard',{type:'eur'})}${fld('CRM p.m.','tarief.crm',{type:'eur'})}</div>
+    <p class="help">Leeg laten = “op aanvraag” in de offerte. Dossierbundel volgens brochure: ${P.dossiers} dossiers per gebruiker (fair use).</p>`;
+
+  const emps = S.medewerkers.map((m,i)=>`
+    <div class="emp" data-i="${i}">
+      <input type="text" data-e="naam" value="${esc(m.naam)}" placeholder="Naam">
+      <input type="text" data-e="functie" value="${esc(m.functie)}" placeholder="Functie">
+      <select class="ty" data-e="type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}"${k===m.type?' selected':''}>${t.short}</option>`).join('')}</select>
+      <button class="ibtn" data-act="dup" title="Dupliceren" style="color:var(--muted)">${icon('copy')}</button>
+      <button class="ibtn" data-act="del" title="Verwijderen">${icon('delete')}</button>
+      <div class="sub">
+        <select data-e="groep">${r.groups.concat(GROUPS).filter((g,j,a)=>a.indexOf(g)===j).map(g=>`<option${g===m.groep?' selected':''}>${esc(g)}</option>`).join('')}</select>
+        <label><input type="checkbox" data-e="inLic"${m.inLic?' checked':''}> in kantoorlicentie</label>
+        <span class="price">${m._free?'in licentie':price(S.tarief[m.type]).replace(/<[^>]+>/g,'')}</span>
+      </div>
+    </div>`).join('');
+  const crmN = r.cnt.crm;
+  const s3 = `
+    <div class="emp-head"><span>Naam</span><span>Functie</span><span>Gebruikerstype</span><span></span><span></span></div>
+    <div id="emps">${emps || '<p class="help">Nog geen medewerkers. Voeg ze toe of plak een lijst uit Excel.</p>'}</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="sbtn dark" data-act="addEmp">${icon('person-add')} Medewerker</button>
+      <button class="sbtn" data-act="togglePaste">${icon('copy')} Plakken uit Excel</button>
+      ${S.medewerkers.length?`<button class="sbtn" data-act="sortEmp">${icon('chevron')} Sorteren op rol</button>`:''}
+    </div>
+    <div id="pasteBox" hidden>
+      <label class="f"><span>Eén medewerker per regel: naam ⇥ functie ⇥ gebruikerstype ⇥ groep</span>
+      <textarea id="pasteTxt" rows="5" placeholder="Jan Jansen	Hypotheekadviseur	Adviseur	Adviseurs&#10;Petra Pieters	Office manager	CRM	Binnendienst&#10;Directeur	Directeur	Licentie"></textarea></label>
+      <p class="help">Gebruikerstype: Adviseur, Standaard, CRM of Licentie (= adviseur binnen de kantoorlicentie). Ook ; of , als scheidingsteken.</p>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="sbtn dark" data-act="pasteAdd">Toevoegen</button><button class="sbtn" data-act="pasteReplace">Vervangen</button></div>
+    </div>
+    <div class="counts">
+      <span><b>${r.n}</b> gebruikers</span><span><b>${r.lic.length}</b> in licentie</span>
+      <span><b>${r.cnt.adviseur}</b> adviseur</span><span><b>${r.cnt.standaard}</b> standaard</span><span><b>${r.cnt.crm}</b> CRM</span>
+    </div>
+    ${r.licExtra?`<div class="warn">${r.licExtra} medewerker(s) staan op “in kantoorlicentie”, maar de licentie bevat ${S.licIncl} gebruikers. De rest wordt als losse gebruiker berekend.</div>`:''}
+    ${r.lic.length<S.licIncl && r.n?`<div class="warn">De kantoorlicentie bevat ${S.licIncl} gebruikers, er zijn er ${r.lic.length} aangevinkt.</div>`:''}
+    ${crmN?`<div class="ok">${crmN} CRM-gebruiker(s): de offerte bevat automatisch een controle-opmerking over de rolindeling.</div>`:''}`;
+
+  const aos = S.addons.map((a,i)=>`
+    <div class="ao${a.on?'':' off'}" data-a="${i}">
+      <div class="ao-top"><input type="checkbox" data-ae="on"${a.on?' checked':''} title="Opnemen in offerte"><input type="text" data-ae="naam" value="${esc(a.naam)}"><button class="ibtn" data-act="delAo" title="Verwijderen">${icon('delete')}</button></div>
+      <div class="grid">
+        <label><span class="mini">Lijstprijs</span><input type="text" inputmode="decimal" class="eur" data-ae="lijst" data-t="eur" value="${fmtInput(a.lijst)}" placeholder="op aanvraag"></label>
+        <label><span class="mini">Actieprijs</span><input type="text" inputmode="decimal" class="eur" data-ae="actie" data-t="eur" value="${fmtInput(a.actie)}" placeholder="= lijst"></label>
+        <label><span class="mini">Eenheid</span><select data-ae="eenheid"><option value="pm"${a.eenheid==='pm'?' selected':''}>per maand</option><option value="credit"${a.eenheid==='credit'?' selected':''}>per credit</option><option value="ai"${a.eenheid==='ai'?' selected':''}>via AI Credits</option></select></label>
+      </div>
+      <details><summary>Toelichting</summary>
+        <label class="f"><span>Regel onder naam</span><input type="text" data-ae="sub" value="${esc(a.sub)}"></label>
+        <label class="f"><span>Omschrijving (add-ons in detail)</span><textarea data-ae="oms" rows="3">${esc(a.oms)}</textarea></label>
+      </details>
+    </div>`).join('');
+  const s4 = `${aos}<div style="margin-top:10px"><button class="sbtn dark" data-act="addAo">${icon('add')} Add-on toevoegen</button></div>
+    <p class="help">Add-ons uit de brochure zonder bekende prijs staan uit; aanzetten toont “op aanvraag”.</p>`;
+
+  const s5 = `
+    ${fld('Actie: actieprijzen bij tekenen vóór deadline','actie.on',{type:'check'})}
+    ${S.actie.on?`<div class="row2">${fld('Teken vóór','actie.deadline',{type:'date'})}<div></div></div>`:''}
+    <div style="height:8px"></div>
+    ${fld('Staffelkorting tonen','staffel.on',{type:'check'})}
+    ${S.staffel.on?`<div class="row2">${fld('Wat wordt geteld','staffel.noun',{ph:'Bijv. ASN-kantoren'})}${fld('Telmoment','staffel.telmoment',{type:'date'})}</div>
+      ${S.staffel.tiers.map((t,i)=>`<div class="tier" data-t="${i}"><label class="f"><span>Korting %</span><input type="number" step="0.5" data-te="pct" value="${t.pct}"></label><label class="f"><span>Vanaf aantal</span><input type="number" data-te="min" value="${t.min}"></label><button class="ibtn" data-act="delTier">${icon('delete')}</button></div>`).join('')}
+      <div style="margin-top:8px"><button class="sbtn" data-act="addTier">${icon('add')} Staffel</button></div>`:''}`;
+
+  const s6 = `<p class="help" style="margin-top:6px">Info uit de productbrochure 2026, als kaarten in de offerte.</p>
+    <div class="mods">${MODULES.map(m=>`<label class="chk"><input type="checkbox" data-mod="${m.id}"${S.modules[m.id]?' checked':''}> ${esc(m.t)}</label>`).join('')}</div>`;
+
+  const s7 = `<div class="mods">${SECTIES.map(([k,l])=>`<label class="chk"><input type="checkbox" data-p="secties.${k}"${S.secties[k]?' checked':''}> ${l}</label>`).join('')}</div>
+    ${fld('Tekst “Goed om te weten” (voorwaarden)','voorwaarden',{type:'area',rows:3})}`;
+
+  ed.innerHTML =
+    step(1,'Klant & offerte', esc(S.klant.kantoor||'nog invullen'), s1, true) +
+    step(2,'Pakket & tarieven', esc(PAKKETTEN[S.pakket].naam.replace('eBlinqx ','')), s2) +
+    step(3,'Medewerkers & gebruikerstypen', r.n+' gebruikers', s3, true) +
+    step(4,'Add-ons', r.addons.length+' actief', s4) +
+    step(5,'Actie & staffelkorting', S.actie.on?'actie aan':'', s5) +
+    step(6,'Brochure-informatie', Object.values(S.modules).filter(Boolean).length+' modules', s6) +
+    step(7,'Onderdelen offerte', '', s7);
+  if(!first){ ed.querySelectorAll('details.step').forEach((d,i)=>{ d.open = openSet.has(i); }); }
+}
+
+/* =================== document =================== */
+const logo = (sub=true) => `<div class="logo">${icon('blinqx')}<div><b>BLINQX</b>${sub?'<small>Verzekering &amp; Hypotheek</small>':''}</div></div>`;
+const hex = (n, dark) => `<div class="hex${dark?' dark':''}">${icon(n)}</div>`;
+const pill = m => m._free ? '<span class="pill lic">Kantoorlicentie</span>' : `<span class="pill ${TYPES[m.type].cls}">${TYPES[m.type].label}</span>`;
+const names = arr => arr.length<2 ? (arr[0]||'') : arr.slice(0,-1).join(', ')+' en '+arr[arr.length-1];
+
+function renderDoc(){
+  const r = calc(), K = S.klant, P = PAKKETTEN[S.pakket], T = S.tarief, sec = S.secties;
+  const kantoor = esc(K.kantoor || '[Naam kantoor]');
+  const periode = `${year(K.start)}–${year(K.eind)}`;
+  const deadline = dShort(S.actie.deadline);
+  const typesUsed = ['adviseur','standaard','crm'].filter(k=>r.cnt[k]>0).length;
+  const licNames = r.lic.map(m=>m.naam).filter(Boolean);
+
+  let lead = K.lead;
+  if(!lead){
+    lead = K.bestaand
+      ? `Jullie team van ${r.n} werkt al met eBlinqx en is getraind. Met dit voorstel leggen jullie ${P.naam} vast voor ${periode}: ${P.kort}.`
+      : `Met dit voorstel stappen jullie met een team van ${r.n} over op ${P.naam} voor ${periode}: ${P.kort}.`;
+    if(typesUsed>1) lead += ' De bezetting is uitgewerkt in gebruikersrollen naast de kantoorlicentie, zodat iedereen betaalt voor wat hij of zij daadwerkelijk gebruikt.';
+    if(S.actie.on && r.save>0) lead += ` Tekenen jullie vóór ${deadline}, dan gelden de actieprijzen voor de add-ons de hele contractperiode.`;
+  }
+
+  let h = '';
+  /* cover */
+  h += `<header class="cover">
+    <svg class="deco" viewBox="0 0 80 80">${ICONS.blinqx}</svg>
+    <svg class="deco2" viewBox="0 0 80 80"><path d="M40 4 71 22v36L40 76 9 58V22z" fill="currentColor"/></svg>
+    <div class="brandbar">${logo()}<div class="tag">Voorstel ${periode}</div></div>
+    <h1>Voorstel voor ${kantoor.replace(/\.$/,'')}.<br>${esc(P.naam)} ${periode}.</h1>
+    <p class="lead">${nl(lead)}</p>
+    <div class="meta">
+      <div><strong>Aan</strong>${kantoor}${K.plaats?'<br>'+esc(K.plaats):''}</div>
+      ${K.tav?`<div><strong>T.a.v.</strong>${esc(K.tav)}${K.tavFunctie?'<br>'+esc(K.tavFunctie):''}</div>`:''}
+      <div><strong>Datum</strong>${dLong(K.datum)}</div>
+      <div><strong>Looptijd</strong>${dShort(K.start)} t/m ${dShort(K.eind)}</div>
+      ${S.am.naam?`<div><strong>Contact</strong>${esc(S.am.naam)}<br>${esc(S.am.functie)}</div>`:''}
+    </div>
+  </header>`;
+
+  if(sec.kpis){
+    h += `<div class="kpis">
+      <div class="kpi"><div class="l">Gebruikers</div><div class="v">${r.n}</div><div class="s">${r.lic.length} in licentie · ${r.n-r.lic.length} los</div></div>
+      <div class="kpi"><div class="l">Looptijd</div><div class="v">${r.months} mnd</div><div class="s">${dShort(K.start)} – ${dShort(K.eind)}</div></div>
+      <div class="kpi"><div class="l">${S.actie.on&&r.save>0?'Voordeel':'Per jaar'}</div><div class="v">${S.actie.on&&r.save>0?eur(r.save*r.months):eur(r.year)}</div><div class="s">${S.actie.on&&r.save>0?'in '+inPer(r.months):'excl. btw'}</div></div>
+      <div class="kpi dark"><div class="l">Totaal per maand</div><div class="v">${eur(r.total)}</div><div class="s">excl. btw${r.ask?' · deels op aanvraag':''}</div></div>
+    </div>`;
+  }
+
+  /* rollen */
+  if(sec.rollen){
+    h += `<section class="pad"><div class="eyebrow">Gebruikersrollen</div>
+      <h2>Iedereen de toegang die bij de <span class="mk">functie</span> hoort</h2>
+      <p class="intro">Naast de kantoorlicentie, waarin ${S.licIncl} gebruiker${S.licIncl==1?'':'s'} ${S.licIncl==1?'is':'zijn'} inbegrepen, kent eBlinqx drie gebruikersrollen. Zo betaalt iedere medewerker voor wat hij of zij daadwerkelijk gebruikt, zonder dat er functionaliteit verdwijnt waar wél mee gewerkt wordt.</p>
+      <table class="roles" style="margin-top:18px"><thead><tr><th>Rol</th><th>Toegang</th><th class="num">Aantal</th><th class="num">Per maand</th></tr></thead><tbody>
+        ${['crm','standaard','adviseur'].map(k=>`<tr><td>${TYPES[k].label}</td><td>${esc(TYPES[k].desc)}</td><td class="num">${r.cnt[k]}</td><td class="num">${price(T[k])}</td></tr>`).join('')}
+        <tr><td>Kantoorlicentie</td><td>De kantoorlicentie ${esc(P.naam.replace('eBlinqx ',''))} met ${S.licIncl} adviseurgebruiker${S.licIncl==1?'':'s'} inbegrepen${licNames.length?': '+esc(names(licNames)):''}.</td><td class="num">1</td><td class="num">${price(S.licentie)}</td></tr>
+      </tbody></table>
+      ${r.cnt.crm?`<div class="note" style="margin-top:18px"><strong>Let op bij de indeling.</strong> ${r.cnt.crm} medewerker${r.cnt.crm==1?' staat':'s staan'} als CRM-gebruiker ingedeeld. Doet een van hen polisadministratie, mutaties of bemiddeling, dan is daarvoor een standaardgebruiker nodig (${price(T.standaard)} per maand). Controleer dit per medewerker voordat het contract wordt getekend.</div>`:''}
+    </section>`;
+  }
+
+  /* team */
+  if(sec.team && r.n){
+    h += `<section class="pad alt"><div class="eyebrow">Jullie kantoor</div>
+      <h2>${r.n} gebruikers in jullie eBlinqx-omgeving</h2>
+      <p class="muted intro">Bezetting en rolindeling zoals afgestemd. Klopt de bezetting niet meer? Dan passen we de aantallen aan.</p>
+      <div class="team">${r.groups.map(g=>{ const ms=S.medewerkers.filter(m=>m.groep===g); return `<div><div class="counthead"><strong>${esc(g)}</strong><em>${ms.length}</em></div><ul>${ms.map(m=>`<li><span>${esc(m.naam||'—')}</span><span class="r">${esc(m.functie)}${m.functie?' · ':''}${m._free?'in kantoorlicentie':TYPES[m.type].short.toLowerCase()+' · '+price(T[m.type]).replace(/<[^>]+>/g,'')}</span></li>`).join('')}</ul></div>`; }).join('')}</div>
+    </section>`;
+  }
+
+  /* pakket */
+  if(sec.pakket){
+    h += `<section class="pad"><div class="eyebrow">Wat is ${esc(P.naam)}</div>
+      <h2>${esc(P.kop)}</h2><p class="intro">${esc(P.intro)}</p>
+      <div class="cards two">${P.cards.map(c=>{const x=PCARDS[c]; return `<div class="card">${hex(x.i)}<h3>${x.t}</h3><p>${esc(x.p)}</p></div>`;}).join('')}</div>
+      <p class="muted" style="margin-top:16px">Altijd inbegrepen: CRM · klantportaal in eigen huisstijl · actief klantbeheer met signalen · één klantdossier.</p>
+    </section>`;
+  }
+
+  /* prijs */
+  if(sec.prijs){
+    const rows = [];
+    rows.push(`<tr class="gh"><td colspan="4">Licentie en gebruikers</td></tr>`);
+    rows.push(`<tr><td>Kantoorlicentie ${esc(P.naam.replace('eBlinqx ',''))}<span class="rowsub">Incl. ${S.licIncl} gebruiker${S.licIncl==1?'':'s'}${licNames.length?': '+esc(names(licNames)):''}</span></td><td class="num">1</td><td class="num">${price(S.licentie)}</td><td class="num">${price(S.licentie)}</td></tr>`);
+    ['adviseur','standaard','crm'].forEach(k=>{ if(!r.cnt[k]) return;
+      rows.push(`<tr><td>${TYPES[k].label}<span class="rowsub">${TYPES[k].sub}</span></td><td class="num">${r.cnt[k]}</td><td class="num">${price(T[k])}</td><td class="num">${T[k]===null?ASK:eur(r.cnt[k]*T[k])}</td></tr>`); });
+    rows.push(`<tr class="subtotal"><td colspan="3">Subtotaal licentie en ${r.n} gebruikers</td><td class="num">${eur(r.sub)}${r.subAsk?' +':''}</td></tr>`);
+    if(r.addons.length){
+      rows.push(`<tr class="gh${S.actie.on?' action':''}"><td colspan="4">Add-ons per kantoor${S.actie.on?` · actie bij tekenen vóór ${deadline}`:''}<span class="rowsub">Add-ons per kantoor zijn kosten van externe diensten van derden die wij doorbelasten. Geen verplichting.</span></td></tr>`);
+      r.addons.forEach(a=>{
+        const disc = S.actie.on && a.actie!==null && a.lijst!==null && a.actie!==a.lijst;
+        let unit, line;
+        if(a.eenheid==='ai'){ unit='via AI Credits'; line=eur(0); }
+        else if(a.eenheid==='credit'){ unit = (disc?`<span class="strike">${eur(a.lijst)}</span>`:'')+price(a._pay); line = a._pay===null?ASK:`${eur(a._pay)} per credit`; }
+        else { unit = disc?`<span class="strike">${eur(a.lijst)}</span>`:price(a.lijst); line = price(a._pay); }
+        rows.push(`<tr><td>${esc(a.naam)}<span class="rowsub">${esc(a.sub)}</span></td><td class="num">${a.eenheid==='pm'?1:a.eenheid==='credit'?'per credit':'–'}</td><td class="num">${unit}</td><td class="num">${line}</td></tr>`);
+      });
+    }
+    h += `<section class="pad alt pagebreak"><div class="eyebrow">Jullie prijs · ${esc(P.naam)}</div>
+      <h2>Prijsopbouw per maand</h2>
+      <p class="muted">Op basis van ${r.n} gebruikers: ${r.lic.length} in de kantoorlicentie${['adviseur','standaard','crm'].filter(k=>r.cnt[k]).map(k=>`, ${r.cnt[k]} ${TYPES[k].label.toLowerCase()}${r.cnt[k]==1?'':'s'}`).join('')}. Bedragen per maand, excl. btw.</p>
+      <table style="margin-top:16px"><thead><tr><th>Onderdeel</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Per maand</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+      <div class="total"><div><div class="lab">Totaal per maand</div><div class="sub">${r.credit.length?'Plus '+esc(names(r.credit.map(a=>a.naam.split(' · ')[0])))+' op basis van gebruik · ':''}${r.ask?'Onderdelen op aanvraag niet meegeteld · ':''}excl. btw</div></div><div class="amt">${eur(r.total)}</div></div>
+      <div class="stats"><div>Per jaar<b>${eur(r.year)}</b></div><div>Looptijd<b>${r.months} maanden</b></div><div>Totaal in ${inPer(r.months)}<b>${eur(r.contract)}</b></div></div>
+      ${S.actie.on && r.save>0?`<div class="saving" style="margin-top:18px"><h4>Jullie voordeel op de add-ons</h4><dl>
+        <dt>Add-ons tegen lijstprijs</dt><dd>${eur(r.aoList)} p.m.</dd>
+        <dt>Jullie betalen</dt><dd>${eur(r.aoPay)} p.m.</dd>
+        <dt>Voordeel per maand</dt><dd>${eur(r.save)}</dd>
+        <dt>Voordeel per jaar</dt><dd>${eur(r.save*12)}</dd>
+        <dt class="tot">Voordeel in ${inPer(r.months)}</dt><dd class="tot">${eur(r.save*r.months)}</dd></dl>
+        <p class="fine">Alle bedragen excl. btw.</p></div>`:''}
+    </section>`;
+  }
+
+  /* addons detail */
+  if(sec.addons && r.addons.length){
+    h += `<section class="pad"><div class="eyebrow">De add-ons in detail</div><h2>Wat zit erin</h2>
+      <p class="intro">Add-ons per kantoor zijn kosten van externe diensten van derden die wij doorbelasten. Geen verplichting.</p>
+      <div class="cards">${r.addons.map(a=>{
+        const disc = S.actie.on && a.actie!==null && a.lijst!==null && a.actie!==a.lijst;
+        const pr = a.eenheid==='ai' ? '<strong>€ 0,00 extra · via AI Credits</strong>'
+          : (disc?`<span class="strike">${eur(a.lijst)}</span>`:'') + `<strong>${a._pay===null?'op aanvraag':eur(a._pay)+(a.eenheid==='credit'?' per credit':' p.m.')}</strong>`;
+        return `<div class="card">${hex(a.icon||'add on')}<h3>${esc(a.naam.split(' · ')[0])}</h3><p>${esc(a.oms)}</p><p class="price">${pr}</p></div>`; }).join('')}</div>
+    </section>`;
+  }
+
+  /* aanbod */
+  if(sec.aanbod && S.actie.on){
+    const free = r.addons.filter(a=>a.eenheid==='pm' && a.lijst>0 && a._pay===0).map(a=>a.naam.replace(/ (Basis|Pro|Small)\b|\s*\(.*?\)/g,''));
+    const red = r.addons.filter(a=>a.lijst>0 && a._pay>0 && a._pay<a.lijst);
+    h += `<section class="pad alt"><div class="eyebrow">Ons aanbod</div><div class="offer">
+      <div><h2>Teken vóór</h2><div class="date">${deadline}</div>
+        <p>${free.length?`Dan zijn ${esc(names(free))} de volledige contractperiode (${dShort(K.start)} t/m ${dShort(K.eind)}) inbegrepen`:'Dan gelden de actieprijzen de volledige contractperiode'}${red.length?`${free.length?' en betalen jullie':', en betalen jullie'} ${red.map(a=>`voor ${esc(a.naam.split(' · ')[0].replace(/\s*\(.*?\)| Small\b/g,''))} ${eur(a._pay)} in plaats van ${eur(a.lijst)}${a.eenheid==='credit'?' per credit':' per maand'}`).join(', ')}`:''}. Tekenen na ${deadline} betekent lijstprijs voor de add-ons: ${eur(r.aoList)} per maand.</p>
+        <p>De korting op de add-ons geldt alleen gedurende deze contractperiode. Na ${dShort(K.eind)} gelden de dan geldende lijstprijzen.</p>
+        ${K.huidig?`<p style="margin-bottom:0">${esc(K.huidig)}</p>`:''}
+      </div>
+      <div><dl>
+        <div><dt>Add-ons tegen lijstprijs</dt><dd>${eur(r.aoList)} p.m.</dd></div>
+        <div><dt>Jullie prijs (vóór ${deadline})</dt><dd>${eur(r.aoPay)} p.m.</dd></div>
+        <div><dt>Voordeel per maand</dt><dd>${eur(r.save)}</dd></div>
+        <div><dt>Voordeel per jaar</dt><dd>${eur(r.save*12)}</dd></div>
+        ${red.filter(a=>a.eenheid==='credit').map(a=>`<div><dt>${esc(a.naam.split(' · ')[0])} per credit</dt><dd>${eur(a._pay)} i.p.v. ${eur(a.lijst)}</dd></div>`).join('')}
+        <div class="hl"><dt>Voordeel in ${inPer(r.months)}</dt><dd>${eur(r.save*r.months)}</dd></div>
+      </dl></div></div></section>`;
+  }
+
+  /* staffel */
+  if(sec.staffel && S.staffel.on && S.staffel.tiers.length){
+    const tiers = [...S.staffel.tiers].sort((a,b)=>a.min-b.min);
+    h += `<section class="pad"><div class="eyebrow">Samen sterker · staffelkorting</div>
+      <h2>Hoe meer ${esc(S.staffel.noun)} tekenen, hoe <span class="mk">lager</span> jullie prijs</h2>
+      <p class="muted">Korting op licentie en gebruikers (${eur(r.sub)} p.m.), bovenop het add-on-voordeel.${S.staffel.telmoment?` Telmoment ${dShort(S.staffel.telmoment)}, daarna jaarlijks herijkt.`:''}</p>
+      <div class="staffel" style="grid-template-columns:repeat(${Math.min(tiers.length+1,5)},1fr)">
+        <div class="stp"><div class="lab">Prijs</div><div class="amt">${eur(r.sub)}</div><div class="per">per maand</div></div>
+        ${tiers.map((t,i)=>`<div class="stp${i===tiers.length-1?' best':''}"><div class="lab">${pct(t.pct)} · ${t.min}+ ${esc(S.staffel.noun)}</div><div class="amt">${eur(r.sub*(1-t.pct/100))}</div><div class="per">per maand</div></div>`).join('')}
+      </div></section>`;
+  }
+
+  /* brochure modules */
+  const mods = MODULES.filter(m=>S.modules[m.id]);
+  if(sec.brochure && mods.length){
+    h += `<section class="pad alt"><div class="eyebrow">Uit de productbrochure 2026</div>
+      <h2>Meer uit eBlinqx <span class="mk">halen</span></h2>
+      <p class="intro">Onderdelen en uitbreidingen die bij jullie manier van werken passen. Wat niet in de prijsopbouw staat, bespreken we graag apart.</p>
+      <div class="cards">${mods.map(m=>`<div class="card">${hex(m.i, true)}<h3>${esc(m.t)}</h3><p>${esc(m.p)}</p>${m.ul.length?`<ul>${m.ul.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('')}</div>
+    </section>`;
+  }
+
+  /* waarde */
+  if(sec.waarde){
+    const v = [
+      ['Adviseurs en binnendienst in één dossier','Advies, bemiddeling, aanvragen en nazorg in dezelfde omgeving. De binnendienst pakt het dossier op waar de adviseur stopt, zonder dubbele invoer.'],
+      P.waarde2,
+      ['CRM voor het hele team',`Mail, agenda, taken en workflows gekoppeld aan klant en dossier, voor alle ${r.n} gebruikers. Taken wijs je toe aan een collega of een groep. Iedereen ziet hetzelfde beeld en niets blijft liggen.`],
+      ['Veilig klantportaal in eigen huisstijl','Klanten leveren documenten veilig aan via het portaal in plaats van als mailbijlage, dus ID’s en loonstroken gaan niet meer rond in de mailbox. Ze zien de voortgang en melden schade.'],
+      ['Actief klantbeheer','Klant- en productsignalen, herberekening van klantsituaties en eigen campagnes. Kansen in de bestaande portefeuille worden zichtbaar.'],
+      K.bestaand ? ['Doorwerken zonder overstap','Het team is getraind en kent het platform. Nieuwe functies, AI, wet- en regelgeving en koppelingen komen automatisch mee.']
+                 : ['Begeleide overstap','Wij begeleiden de inrichting en onboarding, met een starttraining voor het team. Daarna komen nieuwe functies, AI en koppelingen automatisch mee.']
+    ];
+    h += `<section class="pad"><div class="eyebrow">Wat ${esc(P.naam.replace('eBlinqx ',''))} jullie kantoor oplevert</div>
+      <div class="value">${v.map((x,i)=>`<article><span class="num">0${i+1}</span><h3>${esc(x[0])}</h3><p>${i===1?x[1]:esc(x[1])}</p></article>`).join('')}</div></section>`;
+  }
+
+  /* vervolg */
+  if(sec.vervolg){
+    const sd = S.actie.on ? deadline : dShort(K.geldig);
+    h += `<section class="pad alt"><div class="eyebrow">Vervolgstappen</div><h2>Zo gaan we verder</h2>
+      <div class="flow">
+        <div><div class="when">Vóór ${sd}</div><h3>Akkoord</h3><p>Rolindeling per medewerker controleren en het voorstel ondertekenen.</p></div>
+        <div><div class="when">Na ondertekening</div><h3>${K.bestaand?'Inrichting bijwerken':'Inrichting & onboarding'}</h3><p>${K.bestaand?'We zetten de gebruikersrollen en add-ons klaar in jullie omgeving.':'We richten de omgeving in en plannen de starttraining voor het team.'}</p></div>
+        <div><div class="when">${dShort(K.start)}</div><h3>Live</h3><p>Jullie werken vanaf de ingangsdatum zonder onderbreking in ${esc(P.naam)}.</p></div>
+      </div>
+      <div class="sign">
+        <div class="box"><div class="who">Voor akkoord · ${kantoor}</div><div class="nm">${esc(K.tav||'Naam')}</div><div class="line"></div><div class="sm"><span>Handtekening</span><span>Datum</span></div></div>
+        <div class="box"><div class="who">Blinqx Verzekering &amp; Hypotheek</div><div class="nm">${esc(S.am.naam||'Naam')}</div><div class="line"></div><div class="sm"><span>Handtekening</span><span>Datum</span></div></div>
+      </div>
+      ${S.am.naam?`<div class="contact"><div class="hex">${esc(S.am.naam.split(/\s+/).map(w=>w[0]).filter(c=>/[A-Za-z]/.test(c)).slice(0,2).join('').toUpperCase())}</div><div><b>${esc(S.am.naam)}</b><br>${esc(S.am.functie)}${S.am.email?` · ${esc(S.am.email)}`:''}${S.am.tel?` · ${esc(S.am.tel)}`:''}</div></div>`:''}
+    </section>`;
+  }
+
+  /* voorwaarden */
+  if(sec.voorwaarden){
+    h += `<section class="pad"><div class="eyebrow">Goed om te weten</div><h2>Licentie op maat van jullie kantoor</h2>
+      <div class="tc">
+        <p><b>Dossierbundel.</b> Fair use van ${P.dossiers==='op aanvraag'?'een vast aantal dossiers (op aanvraag)':P.dossiers+' dossiers'} per gebruiker, uit te breiden in blokken van 500.</p>
+        <p><b>Opslag.</b> Een initiële datalimiet per klant, uit te breiden per GB of per bundel, op basis van fair use.</p>
+        <p><b>Modulair uitbreiden.</b> Extra modules worden aan het contract toegevoegd. Per kantoor wordt één variant gekozen, die voor alle gebruikers geldt.</p>
+        <p><b>Rollen aanpassen.</b> Een CRM-gebruiker kan op elk moment worden opgewaardeerd naar standaard- of adviseurgebruiker; de prijs volgt vanaf de eerstvolgende maand.</p>
+        <p><b>Geldigheid.</b> ${esc(S.voorwaarden)} Geldig tot ${dShort(K.geldig)}.</p>
+      </div></section>`;
+  }
+
+  /* bijlage */
+  if(sec.bijlage && r.n){
+    let i=0;
+    const body = r.groups.map(g=>{ const ms=S.medewerkers.filter(m=>m.groep===g);
+      const sub = ms.reduce((a,m)=>a+(m._free?0:(T[m.type]||0)),0);
+      return `<tr class="gh"><td colspan="5">${esc(g)} · ${ms.length}</td></tr>` +
+        ms.map(m=>`<tr><td class="num" style="text-align:left;padding-left:0">${++i}</td><td>${esc(m.naam)}</td><td>${esc(m.functie)}</td><td>${pill(m)}</td><td class="num">${m._free?'<span class="rowsub" style="margin:0">in licentie</span>':price(T[m.type])}</td></tr>`).join('') +
+        `<tr class="subtotal"><td colspan="4">Subtotaal ${esc(g.toLowerCase())}</td><td class="num">${eur(sub)}</td></tr>`; }).join('');
+    h += `<section class="pad pagebreak"><div class="eyebrow">Bijlage · gebruikersoverzicht</div>
+      <h2>Alle ${r.n} gebruikers en hun rol</h2>
+      <p class="muted intro">Dit overzicht vormt de basis voor de prijsopbouw. Wijzigt er iets in de bezetting of de rolindeling, geef het door${S.am.naam?' aan '+esc(S.am.naam):''}, dan passen we de aantallen aan.</p>
+      <table style="margin-top:16px"><thead><tr><th style="width:36px">#</th><th>Naam</th><th>Functie</th><th>Rol in eBlinqx</th><th class="num">Per maand</th></tr></thead><tbody>
+      <tr><td></td><td colspan="3"><b>Kantoorlicentie</b><span class="rowsub">Incl. ${S.licIncl} gebruiker${S.licIncl==1?'':'s'}${licNames.length?': '+esc(names(licNames)):''}</span></td><td class="num">${price(S.licentie)}</td></tr>
+      ${body}</tbody></table>
+      <div class="total"><div><div class="lab">Totaal licentie en ${r.n} gebruikers</div><div class="sub">Exclusief add-ons · per maand, excl. btw</div></div><div class="amt">${eur(r.sub)}</div></div>
+    </section>`;
+  }
+
+  h += `<footer>${logo()}<div>Bedragen per maand, excl. btw.${S.am.naam?` Vragen? Neem contact op met ${esc(S.am.naam)}, ${esc(S.am.functie.toLowerCase())}.`:''}</div></footer>`;
+  $('#doc').innerHTML = `<div class="bx" id="bx">${h}</div>`;
+}
+
+/* =================== events =================== */
+let raf=0;
+const refresh = (editorToo=false) => { cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ if(editorToo) renderEditor(); renderDoc(); }); };
+
+const ed = $('#editor');
+ed.addEventListener('input', e=>{
+  const t = e.target;
+  if(t.dataset.p){
+    if(t.type==='checkbox') return;
+    let v = t.value;
+    if(t.dataset.t==='eur') v = parseEur(v);
+    else if(t.dataset.t==='num') v = v===''?0:Number(v);
+    set(t.dataset.p, v);
+    refresh(t.tagName==='SELECT');
+    return;
+  }
+  const emp = t.closest('.emp');
+  if(emp && t.dataset.e && t.type!=='checkbox' && t.tagName!=='SELECT'){ S.medewerkers[emp.dataset.i][t.dataset.e]=t.value; refresh(); return; }
+  const ao = t.closest('.ao');
+  if(ao && t.dataset.ae && t.type!=='checkbox' && t.tagName!=='SELECT'){
+    S.addons[ao.dataset.a][t.dataset.ae] = t.dataset.t==='eur' ? parseEur(t.value) : t.value; refresh(); return; }
+  const tier = t.closest('.tier');
+  if(tier && t.dataset.te){ S.staffel.tiers[tier.dataset.t][t.dataset.te]=Number(t.value)||0; refresh(); }
+});
+ed.addEventListener('change', e=>{
+  const t = e.target;
+  if(t.dataset.p){
+    if(t.type==='checkbox'){ set(t.dataset.p, t.checked); refresh(true); }
+    else if(t.tagName==='SELECT'){ set(t.dataset.p, t.value); refresh(true); }
+    else if(t.dataset.t==='eur'){ t.value = fmtInput(parseEur(t.value)); refresh(true); }
+    else if(t.type==='date' || t.dataset.t==='num'){ refresh(true); }
+    return;
+  }
+  if(t.dataset.mod){ S.modules[t.dataset.mod]=t.checked; refresh(true); return; }
+  const emp = t.closest('.emp');
+  if(emp && t.dataset.e){ const m=S.medewerkers[emp.dataset.i]; m[t.dataset.e] = t.type==='checkbox'?t.checked:t.value; refresh(true); return; }
+  const ao = t.closest('.ao');
+  if(ao && t.dataset.ae){ const a=S.addons[ao.dataset.a];
+    if(t.type==='checkbox') a.on=t.checked; else if(t.tagName==='SELECT') a.eenheid=t.value; else if(t.dataset.t==='eur') t.value=fmtInput(a[t.dataset.ae]);
+    refresh(true); }
+});
+function parseType(s){ s=(s||'').toLowerCase();
+  if(/lic/.test(s)) return ['adviseur',true]; if(/crm/.test(s)) return ['crm',false];
+  if(/stand|back/.test(s)) return ['standaard',false]; return ['adviseur',false]; }
+function parsePaste(txt){
+  return txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const c = l.includes('\t') ? l.split('\t') : l.includes(';') ? l.split(';') : l.split(',');
+    const [naam,functie='',typ='',groep=''] = c.map(x=>x.trim());
+    const [type,inLic] = parseType(typ||functie);
+    return {id:uid(), naam, functie, type, inLic, groep: groep || (type==='adviseur'?'Adviseurs':'Binnendienst')};
+  }).filter(m=>m.naam && !/^naam$/i.test(m.naam));
+}
+ed.addEventListener('click', e=>{
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act;
+  if(a==='addEmp'){ S.medewerkers.push({id:uid(),naam:'',functie:'',groep:'Adviseurs',type:'adviseur',inLic:false}); refresh(true);
+    setTimeout(()=>{ const ins=ed.querySelectorAll('#emps .emp input[data-e=naam]'); ins[ins.length-1]?.focus(); },30); }
+  if(a==='del'){ S.medewerkers.splice(b.closest('.emp').dataset.i,1); refresh(true); }
+  if(a==='dup'){ const i=+b.closest('.emp').dataset.i; S.medewerkers.splice(i+1,0,{...clone(S.medewerkers[i]),id:uid(),naam:'',inLic:false}); refresh(true); }
+  if(a==='sortEmp'){ const o={adviseur:0,standaard:1,crm:2}; S.medewerkers.sort((x,y)=>(GROUPS.indexOf(x.groep)-GROUPS.indexOf(y.groep))||((y.inLic?1:0)-(x.inLic?1:0))||(o[x.type]-o[y.type])); refresh(true); }
+  if(a==='togglePaste'){ const p=$('#pasteBox'); p.hidden=!p.hidden; if(!p.hidden) $('#pasteTxt').focus(); }
+  if(a==='pasteAdd'||a==='pasteReplace'){ const list=parsePaste($('#pasteTxt').value); if(!list.length) return;
+    S.medewerkers = a==='pasteAdd' ? S.medewerkers.concat(list) : list; refresh(true); }
+  if(a==='addAo'){ S.addons.push({id:uid(),key:'eigen',naam:'Nieuwe add-on',sub:'',lijst:null,actie:null,eenheid:'pm',icon:'add on',on:true,oms:''}); refresh(true); }
+  if(a==='delAo'){ S.addons.splice(b.closest('.ao').dataset.a,1); refresh(true); }
+  if(a==='addTier'){ const l=S.staffel.tiers[S.staffel.tiers.length-1]||{pct:0,min:0}; S.staffel.tiers.push({pct:l.pct+2.5,min:l.min+5}); refresh(true); }
+  if(a==='delTier'){ S.staffel.tiers.splice(b.closest('.tier').dataset.t,1); refresh(true); }
+});
+
+/* tabs (mobiel) */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  $('#ws').dataset.view=b.dataset.v; document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); window.scrollTo(0,0); });
+
+/* bar */
+const fname = ext => `Voorstel ${S.klant.kantoor||'eBlinqx'} ${year(S.klant.start)}-${year(S.klant.eind)}`.replace(/[\\/:*?"<>|]+/g,'').trim()+'.'+ext;
+function download(name, content, type){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+}
+function standalone(){
+  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(fname('').slice(0,-1))}</title>${$('#docstyle').outerHTML}<style>body{margin:0;background:#E9EDF2}.wrap{max-width:980px;margin:0 auto}@media print{body{background:#fff}}</style></head><body><div class="wrap">${$('#doc').innerHTML}</div></body></html>`;
+}
+$('#bPrint').onclick = ()=>{
+  const w = window.open('','_blank');
+  if(!w){ alert('Pop-up geblokkeerd. Sta pop-ups toe om af te drukken of als PDF op te slaan.'); return; }
+  w.document.open(); w.document.write(standalone()); w.document.close(); w.focus();
+  setTimeout(()=>w.print(), 400);
+};
+$('#bHtml').onclick = ()=>download(fname('html'), standalone(), 'text/html');
+$('#bSave').onclick = ()=>download(fname('json'), JSON.stringify({app:'offertetool-eblinqx',v:1,data:S},null,2), 'application/json');
+$('#bOpen').onclick = ()=>$('#fileIn').click();
+$('#fileIn').onchange = e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ const j=JSON.parse(rd.result); const d=j.data||j; const b=blank();
+      S = {...b, ...d, klant:{...b.klant,...d.klant}, am:{...b.am,...d.am}, tarief:{...b.tarief,...d.tarief}, actie:{...b.actie,...d.actie}, staffel:{...b.staffel,...d.staffel}, secties:{...b.secties,...d.secties}};
+      S.medewerkers.forEach(m=>m.id=m.id||uid()); S.addons.forEach(a=>a.id=a.id||uid());
+      refresh(true);
+    }catch(err){ alert('Dit bestand kon niet worden gelezen: '+err.message); } };
+  rd.readAsText(f); e.target.value='';
+};
+$('#bNew').onclick = ()=>{ if(confirm('Nieuwe lege offerte starten? Niet-opgeslagen gegevens gaan verloren.')){ S=blank(); refresh(true); } };
+$('#bDemo').onclick = ()=>{ if(confirm('Voorbeeldgegevens laden? Huidige invoer wordt vervangen.')){ S=demo(); refresh(true); } };
+
+document.querySelectorAll('[data-icon]').forEach(s=>s.innerHTML=ICONS[s.dataset.icon]);
+renderEditor(); renderDoc();
+</script>
+</body>
+</html>
