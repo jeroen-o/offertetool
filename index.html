@@ -1088,7 +1088,7 @@ function renderDoc(){
       <h2>Alle ${r.n} gebruikers en hun rol</h2>
       <p class="muted intro">Dit overzicht vormt de basis voor de prijsopbouw. Wijzigt er iets in de bezetting of de rolindeling, geef het door${S.am.naam?' aan '+esc(S.am.naam):''}, dan passen we de aantallen aan.</p>
       <table style="margin-top:16px"><thead><tr><th style="width:36px">#</th><th>Naam</th><th>Rol in eBlinqx</th><th class="num">Per maand</th></tr></thead><tbody>
-      <tr><td></td><td colspan="2"><b>Kantoorlicentie</b><span class="rowsub">Incl. ${S.licIncl} gebruiker${S.licIncl==1?'':'s'}${licNames.length?': '+esc(names(licNames)):''}</span></td><td class="num">${price(S.licentie)}</td></tr>
+      <tr><td></td><td colspan="2"><b>Kantoorlicentie</b><span class="rowsub">Incl. ${S.licIncl} adviseurgebruiker${S.licIncl==1?'':'s'}</span></td><td class="num">${price(S.licentie)}</td></tr>
       ${body}</tbody></table>
       <div class="total"><div><div class="lab">Totaal licentie en ${r.n} gebruikers</div><div class="sub">Exclusief add-ons · per maand, excl. btw</div></div><div class="amt">${eur(r.sub)}</div></div>
     </section>`;
