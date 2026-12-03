@@ -241,6 +241,7 @@
 
   /* kpi strip */
   .bx .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-14px;padding:0 52px;position:relative}
+  .bx .kpis.three{grid-template-columns:repeat(3,1fr)}
   .bx .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 6px 20px rgba(10,10,10,.06)}
   .bx .kpi .l{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
   .bx .kpi .v{font-size:22px;font-weight:800;color:var(--ink);margin-top:4px;line-height:1.15}
@@ -416,7 +417,7 @@
 
   @media screen and (max-width:820px){
     .bx .pad,.bx .cover,.bx footer{padding-left:22px;padding-right:22px}
-    .bx .kpis{padding:0 22px;grid-template-columns:1fr 1fr}
+    .bx .kpis,.bx .kpis.three{padding:0 22px;grid-template-columns:1fr 1fr}
     .bx h1{font-size:29px}
     .bx .cobrand{flex-wrap:wrap}
     .bx .cg.hasfoto{grid-template-columns:1fr;gap:20px}
@@ -1003,10 +1004,10 @@ function renderDoc(){
   </header>`;
 
   if(sec.kpis){
-    h += `<div class="kpis">
+    h += `<div class="kpis${r.save>0?'':' three'}">
       <div class="kpi"><div class="l">Gebruikers</div><div class="v">${r.n}</div><div class="s">${r.lic.length} in licentie · ${r.n-r.lic.length} los</div></div>
       <div class="kpi"><div class="l">Looptijd</div><div class="v">${r.months} mnd</div><div class="s">${dShort(K.start)} – ${dShort(K.eind)}</div></div>
-      <div class="kpi"><div class="l">${r.save>0?'Voordeel':'Per jaar'}</div><div class="v">${r.save>0?eur(r.save*r.months):eur(r.year)}</div><div class="s">${r.save>0?'in '+inPer(r.months):'excl. btw'}</div></div>
+      ${r.save>0?`<div class="kpi"><div class="l">Voordeel</div><div class="v">${eur(r.save*r.months)}</div><div class="s">in ${inPer(r.months)}</div></div>`:''}
       <div class="kpi dark"><div class="l">Totaal per maand</div><div class="v">${eur(r.total)}</div><div class="s">excl. btw${r.ask?' · deels op aanvraag':''}</div></div>
     </div>`;
   }
