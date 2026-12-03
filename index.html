@@ -485,6 +485,9 @@
     .bx tr,.bx .card,.bx .total,.bx .stats,.bx .saving,.bx .offer,.bx .staffel,.bx .value article,.bx .flow,.bx .sign,.bx .contact,.bx .note,.bx .team li,.bx .counthead,.bx .tc p{break-inside:avoid;page-break-inside:avoid}
     .bx table{font-size:11px}
     .bx td{padding:7px 8px 7px 0}
+    .bx .tarieven td{padding:4px 8px 4px 0}
+    .bx .tarieven tr.gh td{padding-top:9px}
+    .bx .tarieven h2{margin-bottom:4px}
     .bx tr.gh td{padding:14px 0 6px}
     .bx .rowsub{font-size:10px}
     .bx .cards{gap:10px;margin-top:12px}
@@ -675,6 +678,15 @@ const MODULES = [
   {id:'training', t:'Starttraining & consultancy', i:'training', p:'Een goede start en hulp waar nodig.', ul:['Starttraining van één tot drie dagdelen, afhankelijk van de variant (apart gefactureerd)','Consultancy via strippenkaart of een vast aantal uren per maand']}
 ];
 
+const ADDON_TARIEVEN = [
+  ['Data-opslag',[['Data Opslag 100 GB extra','',50],['Data Opslag 250 GB extra','',120],['Data Opslag 500 GB extra','',225],['Data Opslag 1000 GB extra','',420],['Data Opslag 2000 GB extra','',780]]],
+  ['eBlinqx modules',[['eBlinqx module Risicomanagement','Per gebruiker. Risicomanagement-oplossing',53]]],
+  ['Ockto Procesversneller',[['Ockto Procesversneller Bundel Basis','288 sessies per jaar',42],['Ockto Procesversneller Bundel Medium','1.728 sessies per jaar',210],['Ockto Procesversneller Bundel Large','3.456 sessies per jaar',420]]],
+  ['Hypotheekrente',[['Hypotheekrente-API','Per maand',995]]],
+  ['PEP- en sanctiecheck (KYC)',[['PEP- en sanctiecheck Bundel Small','250 checks per jaar',85],['PEP- en sanctiecheck Bundel Medium','1.000 checks per jaar',250],['PEP- en sanctiecheck Bundel Large','2.500 checks per jaar',500]]],
+  ['Quinn AdviesCoach',[['Quinn AdviesCoach – Starter','120 dossiers per jaar',500],['Quinn AdviesCoach – Basis','240 dossiers per jaar',1000],['Quinn AdviesCoach – Plus','600 dossiers per jaar',2500],['Quinn AdviesCoach – Pro','1.200 dossiers per jaar',5000],['Quinn AdviesCoach – Pay per use','Per dossier',50]]],
+  ['AI-Schade',[['AI-Schade platform','',250],['AI-Schade bundel – 250 schades','',192.5]]]
+];
 const ADDON_CATALOG = [
   {key:'ockto', naam:'Ockto Procesversneller Basis', sub:'288 sessies per jaar', lijst:42, actie:0, eenheid:'pm', icon:'uwkluis', on:true,
     oms:'288 sessies per jaar voor het hele kantoor. Inkomen, pensioen, woning en verplichtingen in één keer uit het online klantportaal. Brondata per onderwerp naast het dossier, afwijkingen rood gemarkeerd. Per veld, per sectie of alles in één keer overnemen.'},
@@ -710,7 +722,7 @@ const TEAM = [
 const SECTIES = [
   ['kpis','Kerncijfers onder de titel'],['rollen','Gebruikersrollen'],['team','Bezetting'],['pakket','Wat is het pakket'],['pijlers','Drie pijlers (inspirerend, klantgedreven, waardecreatie)'],['cirkel','De adviescirkel (klantdossier en oplossingen)'],['crmblok','Het CRM waarin je moeiteloos samenwerkt'],
   ['prijs','Prijsopbouw'],['addons','Add-ons in detail'],['aanbod','Actie-aanbod'],['staffel','Staffelkorting'],
-  ['brochure','Modules uit de brochure'],['waarde','Wat het oplevert'],['vervolg','Vervolgstappen & akkoord'],['voorwaarden','Goed om te weten'],['bijlage','Bijlage gebruikersoverzicht']
+  ['brochure','Modules uit de brochure'],['waarde','Wat het oplevert'],['vervolg','Vervolgstappen & akkoord'],['voorwaarden','Goed om te weten'],['bijlage','Bijlage gebruikersoverzicht'],['tarieven','Bijlage tarieven add-ons per kantoor']
 ];
 
 function blank(){
@@ -1214,6 +1226,18 @@ function renderDoc(){
       <tr><td></td><td colspan="2"><b>Kantoorlicentie</b><span class="rowsub">Incl. ${S.licIncl} adviseurgebruiker${S.licIncl==1?'':'s'}</span></td><td class="num">${price(S.licentie)}</td></tr>
       ${body}</tbody></table>
       <div class="total"><div><div class="lab">Totaal licentie en ${r.n} gebruikers</div><div class="sub">Exclusief add-ons · per maand, excl. btw</div></div><div class="amt">${eur(r.sub)}</div></div>
+    </section>`;
+  }
+
+  /* bijlage tarieven add-ons */
+  if(sec.tarieven!==false){
+    let n=0;
+    const rows = ADDON_TARIEVEN.map(([g,items])=>`<tr class="gh"><td colspan="4">${esc(g)}</td></tr>`+items.map(([naam,oms,pr])=>`<tr><td class="num" style="text-align:left;padding-left:0;color:var(--muted)">${++n}</td><td><b>${esc(naam)}</b></td><td>${oms?esc(oms):'<span class="muted">–</span>'}</td><td class="num">${eur(pr)}</td></tr>`).join('')).join('');
+    h += `<section class="pad pagebreak tarieven"><div class="eyebrow">Bijlage · tarieven add-ons</div>
+      <h2>Add-ons per kantoor</h2>
+      <p class="muted intro"><strong>Kosten van externe diensten van derden die wij doorbelasten.</strong> Geen verplichting: kies wat bij jullie kantoor past, ook later in de looptijd.</p>
+      <table style="margin-top:16px"><thead><tr><th style="width:36px">#</th><th>Productnaam</th><th>Omschrijving</th><th class="num">Tarief (excl. btw)</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted" style="margin-top:14px;font-size:12.5px">Alle genoemde tarieven zijn exclusief btw.</p>
     </section>`;
   }
 
