@@ -28,7 +28,7 @@
   .blink-bar{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border-left:1px solid #333;padding-left:14px}
   .blink-bar:hover{color:var(--y)}
   .blink-bar svg{width:16px;height:16px;color:var(--y)}
-  .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid #3A3A3A;background:transparent;color:#fff;border-radius:6px;padding:8px 12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn{text-decoration:none;display:inline-flex;align-items:center;gap:7px;border:1px solid #3A3A3A;background:transparent;color:#fff;border-radius:6px;padding:8px 12px;font-weight:600;cursor:pointer;white-space:nowrap}
   .btn:hover{border-color:#777}
   .btn.primary{background:var(--y);border-color:var(--y);color:var(--k)}
   .btn.primary:hover{background:var(--y2)}
@@ -538,7 +538,7 @@
     <a class="blink-bar" href="https://support-eblinqx-connect.nl/brochures/viewer/index.html#productoverzicht" target="_blank" rel="noopener"><svg viewBox="0 0 80 80" data-icon="document"></svg><span>Brochures</span></a>
   </div>
   <button class="btn" id="bHome" title="Startscherm"><svg viewBox="0 0 80 80" data-icon="house"></svg><span>Home</span></button>
-  <button class="btn" id="bDemo" title="Demokantoor laden (voorbeeldofferte)"><svg viewBox="0 0 80 80" data-icon="rocket"></svg><span>Demo</span></button>
+  <a class="btn" id="bDemo" href="?demo" title="Demokantoor laden (eigen link: ?demo)"><svg viewBox="0 0 80 80" data-icon="rocket"></svg><span>Demo</span></a>
   <button class="btn" id="bOpen" title="Offertegegevens (.json) openen"><svg viewBox="0 0 80 80" data-icon="upload"></svg><span>Openen</span></button>
   <button class="btn" id="bSave" title="Offertegegevens (.json) opslaan"><svg viewBox="0 0 80 80" data-icon="save"></svg><span>Opslaan</span></button>
   <button class="btn" id="bHtml" title="Offerte als los HTML-bestand downloaden"><svg viewBox="0 0 80 80" data-icon="download"></svg><span>HTML</span></button>
@@ -1333,7 +1333,7 @@ $('#bHtml').onclick = ()=>download(fname('html'), standalone(), 'text/html');
 $('#bSave').onclick = ()=>download(fname('json'), JSON.stringify({app:'offertetool-eblinqx',v:1,data:S},null,2), 'application/json');
 $('#bOpen').onclick = ()=>$('#fileIn').click();
 $('#fileIn').onchange = e=>{
-  const f=e.target.files[0]; if(!f) return;
+  const f=e.target.files[0]; if(!f) return; setUrl(false);
   const rd=new FileReader();
   rd.onload=()=>{ try{ const j=JSON.parse(rd.result);
       if(j.app==='offertetool-eblinqx-kantoor'){
@@ -1366,7 +1366,9 @@ function showHome(on){
   }
 }
 $('#bHome').onclick = ()=>showHome(true);
-$('#bDemo').onclick = ()=>{ const keep=S.brochures; S=demo(); S.brochures=keep; refresh(true); showHome(false); window.scrollTo(0,0); };
+function setUrl(isDemo){ try{ history.replaceState(null,'',location.pathname+(isDemo?'?demo':'')); }catch(e){} }
+function loadDemo(){ const keep=S.brochures; S=demo(); S.brochures=keep; refresh(true); showHome(false); setUrl(true); window.scrollTo(0,0); }
+$('#bDemo').onclick = e=>{ e.preventDefault(); loadDemo(); };
 const IMG = {foto:{max:1000, type:'image/jpeg'}, logo:{max:600, type:'image/png'}};
 function setImgFile(f, kind='foto'){
   if(!f || !/^image\//.test(f.type)) return false;
@@ -1408,8 +1410,8 @@ $('#home').addEventListener('click', e=>{
   const t=e.target.closest('[data-home]'); if(!t) return;
   const a=t.dataset.home;
   const keepBro = S.brochures;
-  if(a==='new'){ S=blank(); S.brochures=keepBro; refresh(true); showHome(false); }
-  if(a==='demo'){ S=demo(); S.brochures=keepBro; refresh(true); showHome(false); }
+  if(a==='new'){ S=blank(); S.brochures=keepBro; refresh(true); showHome(false); setUrl(false); }
+  if(a==='demo'){ loadDemo(); }
   if(a==='continue'){ showHome(false); }
   if(a==='open'||a==='kantoor'){ pendingHome=a; $('#fileIn').click(); }
   if(a==='brochure'){ $('#broIn').click(); }
@@ -1427,7 +1429,7 @@ $('#broIn').onchange = e=>{
 
 $('#barLogo').src=LOGO_LIGHT;
 document.querySelectorAll('[data-icon]').forEach(s=>s.innerHTML=ICONS[s.dataset.icon]);
-renderEditor(); renderDoc(); showHome(true);
+renderEditor(); renderDoc(); showHome(!(/[?&]demo\b/i.test(location.search) || /^#demo$/i.test(location.hash)));
 </script>
 </body>
 </html>
