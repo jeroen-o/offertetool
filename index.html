@@ -538,6 +538,7 @@
     <a class="blink-bar" href="https://support-eblinqx-connect.nl/brochures/viewer/index.html#productoverzicht" target="_blank" rel="noopener"><svg viewBox="0 0 80 80" data-icon="document"></svg><span>Brochures</span></a>
   </div>
   <button class="btn" id="bHome" title="Startscherm"><svg viewBox="0 0 80 80" data-icon="house"></svg><span>Home</span></button>
+  <button class="btn" id="bDemo" title="Demokantoor laden (voorbeeldofferte)"><svg viewBox="0 0 80 80" data-icon="rocket"></svg><span>Demo</span></button>
   <button class="btn" id="bOpen" title="Offertegegevens (.json) openen"><svg viewBox="0 0 80 80" data-icon="upload"></svg><span>Openen</span></button>
   <button class="btn" id="bSave" title="Offertegegevens (.json) opslaan"><svg viewBox="0 0 80 80" data-icon="save"></svg><span>Opslaan</span></button>
   <button class="btn" id="bHtml" title="Offerte als los HTML-bestand downloaden"><svg viewBox="0 0 80 80" data-icon="download"></svg><span>HTML</span></button>
@@ -702,7 +703,7 @@ function blank(){
     tarief:{adviseur:275, standaard:220, crm:55},
     medewerkers:[],
     addons:ADDON_CATALOG.map(a=>({...clone(a), id:uid()})),
-    actie:{on:true, deadline:plusDays(t,90)},
+    actie:{on:!OVERIG, deadline:plusDays(t,90)},
     staffel:{on:false, noun:'kantoren', telmoment:'', tiers:[{pct:2.5,min:20},{pct:5,min:25},{pct:7.5,min:30}]},
     modules:{advies:true, signalen:true, portaal:true, premie:true, ai:true, training:true},
     secties:Object.fromEntries(SECTIES.map(([k])=>[k,true])),
@@ -1366,6 +1367,7 @@ function showHome(on){
   }
 }
 $('#bHome').onclick = ()=>showHome(true);
+$('#bDemo').onclick = ()=>{ const keep=S.brochures; S=demo(); S.brochures=keep; refresh(true); showHome(false); window.scrollTo(0,0); };
 const IMG = {foto:{max:1000, type:'image/jpeg'}, logo:{max:600, type:'image/png'}};
 function setImgFile(f, kind='foto'){
   if(!f || !/^image\//.test(f.type)) return false;
