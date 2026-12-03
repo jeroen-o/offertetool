@@ -319,6 +319,8 @@
   .bx .blink .hex{width:36px;height:40px;flex:none}
   .bx .blink .go{margin-left:auto;color:var(--y);transform:rotate(180deg);display:inline-flex}
   .bx .blink .go svg{width:22px;height:22px}
+  .bx .avnote{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+  .bx .avnote a,.bx .tc a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:2px}
   .bx .tc{columns:2;column-gap:32px;font-size:13px;margin-top:14px}
   .bx .tc p{break-inside:avoid;margin:0 0 10px}
   .bx .tc b{color:var(--ink)}
@@ -404,6 +406,7 @@
     .bx .sign .line{height:40px}
     .bx .stp{padding:12px}.bx .stp .amt{font-size:16px}
     .bx .tc{font-size:11px}
+    .bx .avnote{font-size:10px}
     .bx section.brochure{break-before:page;page-break-before:always}
     .bx .blink{padding:10px 14px;margin-top:12px}
     .bx .blink b{font-size:12px}
@@ -554,6 +557,7 @@ const ADDON_CATALOG = [
 ];
 
 const BROCHURE_URL = 'https://support-eblinqx-connect.nl/brochures/viewer/index.html#productoverzicht';
+const AV_URL = 'https://verzekeringhypotheek.blinqx.tech/algemene-leveringsvoorwaarden-en-verwerkersovereenkomsten';
 const SECTIES = [
   ['kpis','Kerncijfers onder de titel'],['rollen','Gebruikersrollen'],['team','Bezetting'],['pakket','Wat is het pakket'],
   ['prijs','Prijsopbouw'],['addons','Add-ons in detail'],['aanbod','Actie-aanbod'],['staffel','Staffelkorting'],
@@ -574,6 +578,7 @@ function blank(){
     modules:{advies:true, signalen:true, portaal:true, premie:true, ai:true, training:true},
     secties:Object.fromEntries(SECTIES.map(([k])=>[k,true])),
     brochures:[{id:uid(), naam:'Productbrochure 2026 · productoverzicht', url:BROCHURE_URL}],
+    avUrl:AV_URL,
     voorwaarden:'Alle bedragen zijn per maand en exclusief btw. Dit voorstel is vrijblijvend en geldig tot de genoemde datum. Prijzen van add-ons van derden kunnen tussentijds wijzigen.'
   };
 }
@@ -747,7 +752,8 @@ function renderEditor(){
     <p class="help">Geüploade brochures (PDF of afbeelding) worden in de offerte ingesloten als downloadbare bijlage en meegenomen in de .json en de HTML-download.</p>`;
 
   const s7 = `<div class="mods">${SECTIES.map(([k,l])=>`<label class="chk"><input type="checkbox" data-p="secties.${k}"${S.secties[k]?' checked':''}> ${l}</label>`).join('')}</div>
-    ${fld('Tekst “Goed om te weten” (voorwaarden)','voorwaarden',{type:'area',rows:3})}`;
+    ${fld('Tekst “Goed om te weten” (voorwaarden)','voorwaarden',{type:'area',rows:3})}
+    ${fld('Link algemene voorwaarden (leeg = niet noemen)','avUrl',{ph:'https://…'})}`;
 
   ed.innerHTML =
     step(1,'Klant & offerte', esc(S.klant.kantoor||'nog invullen'), s1, true) +
@@ -769,6 +775,8 @@ const brochureLinks = () => (S.brochures||[]).filter(b=>b.url).map(b=>{
   const up = !isWeb(b.url);
   return `<a class="blink" href="${esc(b.url)}" ${up?`download="${esc(b.file||b.naam)}"`:'target="_blank" rel="noopener"'}><span class="hex">${icon(up?'pdf':'document')}</span><span><b>${esc(b.naam||'Brochure')}</b><small>${up?'Bijlage · '+esc(b.file||'')+(b.size?' · '+Math.round(b.size/1024)+' kB':''):esc(b.url.replace(/^https?:\/\//,'').replace(/#.*$/,''))}</small></span><span class="go">${icon('chevron')}</span></a>`;
 }).join('');
+const avLink = (txt) => isWeb(S.avUrl) ? `<a href="${esc(S.avUrl)}" target="_blank" rel="noopener">${txt}</a>` : txt;
+const avZin = () => S.avUrl ? `Op dit voorstel en de daaruit voortvloeiende overeenkomst zijn de ${avLink('Algemene Leveringsvoorwaarden en de Verwerkersovereenkomst van Blinqx Verzekering &amp; Hypotheek')} van toepassing.` : '';
 const names = arr => arr.length<2 ? (arr[0]||'') : arr.slice(0,-1).join(', ')+' en '+arr[arr.length-1];
 
 function renderDoc(){
@@ -963,6 +971,7 @@ function renderDoc(){
         <div class="box"><div class="who">Voor akkoord · ${kantoor}</div><div class="nm">${esc(K.tav||'Naam')}</div><div class="line"></div><div class="sm"><span>Handtekening</span><span>Datum</span></div></div>
         <div class="box"><div class="who">Blinqx Verzekering &amp; Hypotheek</div><div class="nm">${esc(S.am.naam||'Naam')}</div><div class="line"></div><div class="sm"><span>Handtekening</span><span>Datum</span></div></div>
       </div>
+      ${S.avUrl?`<p class="avnote">Met ondertekening verklaart ${kantoor} kennis te hebben genomen van en akkoord te gaan met de ${avLink('Algemene Leveringsvoorwaarden en de Verwerkersovereenkomst van Blinqx Verzekering &amp; Hypotheek')}${isWeb(S.avUrl)?` (${esc(S.avUrl.replace(/^https?:\/\//,''))})`:''}.</p>`:''}
       ${S.am.naam?`<div class="contact"><div class="hex">${esc(S.am.naam.split(/\s+/).map(w=>w[0]).filter(c=>/[A-Za-z]/.test(c)).slice(0,2).join('').toUpperCase())}</div><div><b>${esc(S.am.naam)}</b><br>${esc(S.am.functie)}${S.am.email?` · ${esc(S.am.email)}`:''}${S.am.tel?` · ${esc(S.am.tel)}`:''}</div></div>`:''}
     </section>`;
   }
@@ -976,6 +985,7 @@ function renderDoc(){
         <p><b>Modulair uitbreiden.</b> Extra modules worden aan het contract toegevoegd. Per kantoor wordt één variant gekozen, die voor alle gebruikers geldt.</p>
         <p><b>Rollen aanpassen.</b> Een CRM-gebruiker kan op elk moment worden opgewaardeerd naar standaard- of adviseurgebruiker; de prijs volgt vanaf de eerstvolgende maand.</p>
         <p><b>Geldigheid.</b> ${esc(S.voorwaarden)} Geldig tot ${dShort(K.geldig)}.</p>
+        ${S.avUrl?`<p><b>Algemene voorwaarden.</b> ${avZin()} Deze zijn te raadplegen en te downloaden via ${avLink(esc(S.avUrl.replace(/^https?:\/\//,'')))}; op verzoek sturen wij ze kosteloos toe.</p>`:''}
       </div></section>`;
   }
 
@@ -997,7 +1007,7 @@ function renderDoc(){
     </section>`;
   }
 
-  h += `<footer>${logo()}<div>${(S.brochures||[]).find(b=>isWeb(b.url))?`<a href="${esc(S.brochures.find(b=>isWeb(b.url)).url)}" target="_blank" rel="noopener" style="color:#FFD500;font-weight:700;text-decoration:none">Productbrochure 2026</a> · `:''}Bedragen per maand, excl. btw.${S.am.naam?` Vragen? Neem contact op met ${esc(S.am.naam)}, ${esc(S.am.functie.toLowerCase())}.`:''}</div></footer>`;
+  h += `<footer>${logo()}<div>${isWeb(S.avUrl)?`<a href="${esc(S.avUrl)}" target="_blank" rel="noopener" style="color:#FFD500;font-weight:700;text-decoration:none">Algemene voorwaarden</a> · `:''}${(S.brochures||[]).find(b=>isWeb(b.url))?`<a href="${esc(S.brochures.find(b=>isWeb(b.url)).url)}" target="_blank" rel="noopener" style="color:#FFD500;font-weight:700;text-decoration:none">Productbrochure 2026</a> · `:''}Bedragen per maand, excl. btw.${S.am.naam?` Vragen? Neem contact op met ${esc(S.am.naam)}, ${esc(S.am.functie.toLowerCase())}.`:''}</div></footer>`;
   $('#doc').innerHTML = `<div class="bx" id="bx">${h}</div>`;
 }
 
