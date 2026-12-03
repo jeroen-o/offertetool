@@ -210,6 +210,9 @@
   .bx .klogo.bg-geen{background:transparent;box-shadow:none;padding:0}
   .bx .slogo.inv{background:var(--k);padding:4px 8px;border-radius:4px;max-height:34px}
   .bx .sign .box{position:relative}
+  .bx .signer.next{margin-top:22px;padding-top:16px;border-top:1px dashed var(--line)}
+  .bx .sign .fn{font-size:12px;color:var(--muted)}
+  .bx .sign{align-items:start}
   .bx .slogo{position:absolute;right:18px;top:14px;max-height:30px;max-width:110px;object-fit:contain}
   .bx .cg.hasfoto{display:grid;grid-template-columns:1fr 290px;gap:40px;align-items:center}
   .bx .photo{margin:0;position:relative;width:290px}
@@ -1052,8 +1055,8 @@ function renderDoc(){
         <div><div class="when">${dShort(K.start)}</div><h3>Live</h3><p>Jullie werken vanaf de ingangsdatum zonder onderbreking in ${esc(P.naam)}.</p></div>
       </div>
       <div class="sign">
-        <div class="box"><div class="who">Voor akkoord · ${kantoor}</div><div class="nm">${esc(K.tav||'Naam')}</div><div class="line"></div><div class="sm"><span>Handtekening</span><span>Datum</span></div></div>
-        <div class="box"><div class="who">Blinqx Verzekering &amp; Hypotheek · Amsterdam</div><div class="nm">${esc(S.am.naam||'Naam')}</div><div class="line"></div><div class="sm"><span>Handtekening</span><span>Datum</span></div></div>
+        <div class="box"><div class="who">Voor akkoord · ${kantoor}</div>${(K.tav?K.tav.split(/\s*[,;]\s*|\s+en\s+/i).filter(Boolean):['Naam']).map((n,i)=>`<div class="signer${i?' next':''}"><div class="nm">${esc(n)}</div>${K.tavFunctie?`<div class="fn">${esc(K.tavFunctie.replace(/s$/,'').replace(/nemer$/,'nemer'))}</div>`:''}<div class="line"></div><div class="sm"><span>Handtekening</span><span>Datum</span></div></div>`).join('')}</div>
+        <div class="box"><div class="who">Blinqx Verzekering &amp; Hypotheek · Amsterdam</div><div class="nm">${esc(S.am.naam||'Naam')}</div>${S.am.functie?`<div class="fn">${esc(S.am.functie)}</div>`:''}<div class="line"></div><div class="sm"><span>Handtekening</span><span>Datum</span></div></div>
       </div>
       ${S.avUrl?`<p class="avnote">Met ondertekening verklaart ${kantoor} kennis te hebben genomen van en akkoord te gaan met de ${avLink('Algemene Leveringsvoorwaarden en de Verwerkersovereenkomst van Blinqx Verzekering &amp; Hypotheek')}${isWeb(S.avUrl)?` (${esc(S.avUrl.replace(/^https?:\/\//,''))})`:''}.</p>`:''}
       ${S.am.naam?`<div class="contact"><div class="hex">${esc(S.am.naam.split(/\s+/).map(w=>w[0]).filter(c=>/[A-Za-z]/.test(c)).slice(0,2).join('').toUpperCase())}</div><div><b>${esc(S.am.naam)}</b><br>${esc(S.am.functie)}${S.am.email?` · ${esc(S.am.email)}`:''}${S.am.tel?` · ${esc(S.am.tel)}`:''}<br><span class="muted">${BLINQX.naam} · ${BLINQX.straat}, ${BLINQX.postcode.replace(', NL','')} · T: ${BLINQX.tel}</span></div></div>`:''}
