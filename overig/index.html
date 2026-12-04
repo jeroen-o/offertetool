@@ -1016,7 +1016,7 @@ function renderDoc(){
     h += `<section class="pad"><div class="eyebrow">Gebruikersrollen</div>
       <h2>Iedereen de toegang die bij de <span class="mk">functie</span> hoort</h2>
       <p class="intro">Naast de kantoor-licentie, waarin ${S.licIncl} gebruiker${S.licIncl==1?'':'s'} ${S.licIncl==1?'is':'zijn'} inbegrepen, kent eBlinqx drie gebruikersrollen. Zo betaalt iedere medewerker voor wat hij of zij daadwerkelijk gebruikt, zonder dat er functionaliteit verdwijnt waar wél mee gewerkt wordt.</p>
-      <table class="roles" style="margin-top:18px"><thead><tr><th>Rol</th><th>Toegang</th><th class="num">Aantal</th><th class="num">Per maand</th></tr></thead><tbody>
+      <table class="roles" style="margin-top:18px"><thead><tr><th>Rol</th><th>Toegang</th><th class="num">Aantal</th><th class="num">Per maand per licentie</th></tr></thead><tbody>
         ${['crm','standaard','adviseur'].map(k=>`<tr><td>${TYPES[k].label}</td><td>${esc(TYPES[k].desc)}</td><td class="num">${r.cnt[k]}</td><td class="num">${price(T[k])}</td></tr>`).join('')}
         <tr><td>Kantoor-licentie</td><td>De kantoor-licentie ${esc(P.naam.replace('eBlinqx ',''))} met ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'} inbegrepen.</td><td class="num">1</td><td class="num">${price(S.licentie)}</td></tr>
       </tbody></table>
