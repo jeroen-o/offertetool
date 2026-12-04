@@ -999,7 +999,7 @@ function renderDoc(){
       ${K.tav?`<div><strong>T.a.v.</strong>${esc(K.tav)}${K.tavFunctie?'<br>'+esc(K.tavFunctie):''}</div>`:''}
       <div><strong>Datum</strong>${dLong(K.datum)}</div>
       <div><strong>Looptijd</strong>${dShort(K.start)} t/m ${dShort(K.eind)}</div>
-      ${S.am.naam?`<div><strong>Contact</strong>${esc(S.am.naam)}<br>${esc(S.am.functie)}</div>`:''}
+      ${S.am.naam?`<div><strong>Contact</strong>${esc(S.am.naam)}${S.am.functie?'<br>'+esc(S.am.functie):''}${S.am.tel?'<br>'+esc(S.am.tel):''}${S.am.email?`<br><a href="mailto:${esc(S.am.email)}" style="color:inherit">${esc(S.am.email)}</a>`:''}</div>`:''}
     </div>
   </header>`;
 
