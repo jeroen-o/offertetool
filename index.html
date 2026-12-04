@@ -632,11 +632,11 @@ const plusDays = (iso,n) => { const t=new Date(iso); t.setDate(t.getDate()+n); r
 
 /* =================== catalogus =================== */
 const TYPES = {
-  adviseur:{label:'Adviseurgebruiker', short:'Adviseur', cls:'adv', sub:'Incl. adviespakket en CRM',
+  adviseur:{label:'Adviseur-licentie', short:'Adviseur', cls:'adv', sub:'Incl. adviespakket en CRM',
     desc:'Adviespakket en CRM: de volledige advies- en bemiddelstraat, hypotheek én verzekeren.'},
-  standaard:{label:'Standaardgebruiker', short:'Standaard', cls:'std', sub:'Back-office en CRM, zonder adviespakket',
+  standaard:{label:'Standaard-licentie', short:'Standaard', cls:'std', sub:'Back-office en CRM, zonder adviespakket',
     desc:'Volledig klantdossier en CRM, inclusief bemiddeling, polisadministratie, mutaties en nazorg. Zonder adviespakket.'},
-  crm:{label:'CRM-gebruiker', short:'CRM', cls:'crm', sub:'CRM met leesrechten op dossiers',
+  crm:{label:'CRM-licentie', short:'CRM', cls:'crm', sub:'CRM met leesrechten op dossiers',
     desc:'Het lichtste gebruikerstype, voor ondersteunende medewerkers zoals office manager, secretaresse of receptie. Werkt met mail, agenda, dossiers en contactgegevens in het CRM en kan hypotheek- en verzekeringsdossiers inzien. Geen wijzigingen in die dossiers, geen adviespakket, bemiddeling of polisadministratie.'}
 };
 const FUNCTIES = ['Franchisenemer','Hypotheekadviseur','Klantadviseur bankzaken','Persoonlijk adviseur'];
@@ -859,7 +859,7 @@ function renderEditor(){
 
   const s2 = `
     ${fld('Pakket','pakket',{type:'select',options:Object.entries(PAKKETTEN).map(([k,p])=>[k,p.naam])})}
-    <div class="row2">${fld('Kantoorlicentie p.m.','licentie',{type:'eur'})}${fld('Gebruikers in licentie','licIncl',{type:'number'})}</div>
+    <div class="row2">${fld('Kantoor-licentie p.m.','licentie',{type:'eur'})}${fld('Gebruikers in licentie','licIncl',{type:'number'})}</div>
     <div class="row3">${fld('Adviseur p.m.','tarief.adviseur',{type:'eur'})}${fld('Standaard p.m.','tarief.standaard',{type:'eur'})}${fld('CRM p.m.','tarief.crm',{type:'eur'})}</div>
     <p class="help">Leeg laten = “op aanvraag” in de offerte. Dossierbundel volgens brochure: ${P.dossiers} dossiers per gebruiker (fair use).</p>`;
 
@@ -873,7 +873,7 @@ function renderEditor(){
       <button class="ibtn" data-act="del" title="Verwijderen">${icon('delete')}</button>
       <div class="sub">
         <select data-e="groep">${r.groups.concat(GROUPS).filter((g,j,a)=>a.indexOf(g)===j).map(g=>`<option${g===m.groep?' selected':''}>${esc(g)}</option>`).join('')}</select>
-        <label><input type="checkbox" data-e="inLic"${m.inLic?' checked':''}> in kantoorlicentie</label>
+        <label><input type="checkbox" data-e="inLic"${m.inLic?' checked':''}> in kantoor-licentie</label>
         <span class="price">${m._free?'in licentie':price(S.tarief[m.type]).replace(/<[^>]+>/g,'')}</span>
       </div>
     </div>`).join('');
@@ -889,16 +889,16 @@ function renderEditor(){
     <div id="pasteBox" hidden>
       <label class="f"><span>Eén medewerker per regel: naam ⇥ functie ⇥ gebruikerstype ⇥ groep</span>
       <textarea id="pasteTxt" rows="5" placeholder="Jan Jansen	Hypotheekadviseur	Adviseur	Adviseurs&#10;Petra Pieters	Office manager	CRM	Binnendienst&#10;Directeur	Directeur	Licentie"></textarea></label>
-      <p class="help">Gebruikerstype: Adviseur, Standaard, CRM of Licentie (= adviseur binnen de kantoorlicentie). Ook ; of , als scheidingsteken.</p>
+      <p class="help">Gebruikerstype: Adviseur, Standaard, CRM of Licentie (= adviseur binnen de kantoor-licentie). Ook ; of , als scheidingsteken.</p>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="sbtn dark" data-act="pasteAdd">Toevoegen</button><button class="sbtn" data-act="pasteReplace">Vervangen</button></div>
     </div>
     <div class="counts">
       <span><b>${r.n}</b> gebruikers</span><span><b>${r.lic.length}</b> in licentie</span>
       <span><b>${r.cnt.adviseur}</b> adviseur</span><span><b>${r.cnt.standaard}</b> standaard</span><span><b>${r.cnt.crm}</b> CRM</span>
     </div>
-    ${r.licExtra?`<div class="warn">${r.licExtra} medewerker(s) staan op “in kantoorlicentie”, maar de licentie bevat ${S.licIncl} gebruikers. De rest wordt als losse gebruiker berekend.</div>`:''}
-    ${r.lic.length<S.licIncl && r.n?`<div class="warn">De kantoorlicentie bevat ${S.licIncl} gebruikers, er zijn er ${r.lic.length} aangevinkt.</div>`:''}
-    ${crmN?`<div class="ok">${crmN} CRM-gebruiker(s): de offerte bevat automatisch een controle-opmerking over de rolindeling.</div>`:''}`;
+    ${r.licExtra?`<div class="warn">${r.licExtra} medewerker(s) staan op “in kantoor-licentie”, maar de licentie bevat ${S.licIncl} gebruikers. De rest wordt als losse gebruiker berekend.</div>`:''}
+    ${r.lic.length<S.licIncl && r.n?`<div class="warn">De kantoor-licentie bevat ${S.licIncl} gebruikers, er zijn er ${r.lic.length} aangevinkt.</div>`:''}
+    ${crmN?`<div class="ok">${crmN} CRM-licentie(s): de offerte bevat automatisch een controle-opmerking over de rolindeling.</div>`:''}`;
 
   const aos = S.addons.map((a,i)=>`
     <div class="ao${a.on?'':' off'}" data-a="${i}">
@@ -957,7 +957,7 @@ function renderEditor(){
 /* =================== document =================== */
 const logo = (light=false) => `<div class="logo"><img src="${light?LOGO_LIGHT:LOGO_DARK}" alt="Blinqx Verzekering &amp; Hypotheek"></div>`;
 const hex = (n, dark) => `<div class="hex${dark?' dark':''}">${icon(n)}</div>`;
-const pill = m => m._free ? '<span class="pill lic">Kantoorlicentie</span>' : `<span class="pill ${TYPES[m.type].cls}">${TYPES[m.type].label}</span>`;
+const pill = m => m._free ? '<span class="pill lic">Kantoor-licentie</span>' : `<span class="pill ${TYPES[m.type].cls}">${TYPES[m.type].label}</span>`;
 const isWeb = u => /^https?:\/\//i.test(u||'');
 const brochureLinks = () => (S.brochures||[]).filter(b=>b.url && !isWeb(b.url)).map(b=>{
   const up = !isWeb(b.url);
@@ -980,7 +980,7 @@ function renderDoc(){
     lead = K.bestaand
       ? `Jullie team van ${r.n} werkt al met eBlinqx en is getraind. Met dit voorstel leggen jullie ${P.naam} vast voor ${periode}: ${P.kort}.`
       : `Met dit voorstel stappen jullie met een team van ${r.n} over op ${P.naam} voor ${periode}: ${P.kort}.`;
-    if(typesUsed>1) lead += ' De bezetting is uitgewerkt in gebruikersrollen naast de kantoorlicentie, zodat iedereen betaalt voor wat hij of zij daadwerkelijk gebruikt.';
+    if(typesUsed>1) lead += ' De bezetting is uitgewerkt in gebruikersrollen naast de kantoor-licentie, zodat iedereen betaalt voor wat hij of zij daadwerkelijk gebruikt.';
     if(S.actie.on && r.save>0) lead += ` Tekenen jullie vóór ${deadline}, dan gelden de actieprijzen voor de add-ons de hele contractperiode.`;
   }
 
@@ -1015,12 +1015,12 @@ function renderDoc(){
   if(sec.rollen){
     h += `<section class="pad"><div class="eyebrow">Gebruikersrollen</div>
       <h2>Iedereen de toegang die bij de <span class="mk">functie</span> hoort</h2>
-      <p class="intro">Naast de kantoorlicentie, waarin ${S.licIncl} gebruiker${S.licIncl==1?'':'s'} ${S.licIncl==1?'is':'zijn'} inbegrepen, kent eBlinqx drie gebruikersrollen. Zo betaalt iedere medewerker voor wat hij of zij daadwerkelijk gebruikt, zonder dat er functionaliteit verdwijnt waar wél mee gewerkt wordt.</p>
+      <p class="intro">Naast de kantoor-licentie, waarin ${S.licIncl} gebruiker${S.licIncl==1?'':'s'} ${S.licIncl==1?'is':'zijn'} inbegrepen, kent eBlinqx drie gebruikersrollen. Zo betaalt iedere medewerker voor wat hij of zij daadwerkelijk gebruikt, zonder dat er functionaliteit verdwijnt waar wél mee gewerkt wordt.</p>
       <table class="roles" style="margin-top:18px"><thead><tr><th>Rol</th><th>Toegang</th><th class="num">Aantal</th><th class="num">Per maand</th></tr></thead><tbody>
         ${['crm','standaard','adviseur'].map(k=>`<tr><td>${TYPES[k].label}</td><td>${esc(TYPES[k].desc)}</td><td class="num">${r.cnt[k]}</td><td class="num">${price(T[k])}</td></tr>`).join('')}
-        <tr><td>Kantoorlicentie</td><td>De kantoorlicentie ${esc(P.naam.replace('eBlinqx ',''))} met ${S.licIncl} adviseurgebruiker${S.licIncl==1?'':'s'} inbegrepen.</td><td class="num">1</td><td class="num">${price(S.licentie)}</td></tr>
+        <tr><td>Kantoor-licentie</td><td>De kantoor-licentie ${esc(P.naam.replace('eBlinqx ',''))} met ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'} inbegrepen.</td><td class="num">1</td><td class="num">${price(S.licentie)}</td></tr>
       </tbody></table>
-      ${r.cnt.crm?`<div class="note" style="margin-top:18px"><strong>Let op bij de indeling.</strong> ${r.cnt.crm} medewerker${r.cnt.crm==1?' staat':'s staan'} als CRM-gebruiker ingedeeld. Doet een van hen polisadministratie, mutaties of bemiddeling, dan is daarvoor een standaardgebruiker nodig (${price(T.standaard)} per maand). Controleer dit per medewerker voordat het contract wordt getekend.</div>`:''}
+      ${r.cnt.crm?`<div class="note" style="margin-top:18px"><strong>Let op bij de indeling.</strong> ${r.cnt.crm} medewerker${r.cnt.crm==1?' staat':'s staan'} met een CRM-licentie ingedeeld. Doet een van hen polisadministratie, mutaties of bemiddeling, dan is daarvoor een standaard-licentie nodig (${price(T.standaard)} per maand). Controleer dit per medewerker voordat het contract wordt getekend.</div>`:''}
     </section>`;
   }
 
@@ -1031,7 +1031,7 @@ function renderDoc(){
       <p class="muted intro">Bezetting en rolindeling zoals afgestemd. Klopt de bezetting niet meer? Dan passen we de aantallen aan.</p>
       <div class="team">${r.groups.map(g=>{ const ms=S.medewerkers.filter(m=>m.groep===g);
         const subs=[]; ms.forEach(m=>{ const k=(m.functie||'—')+'|'+m.type+'|'+m._free; let x=subs.find(y=>y.k===k); if(!x){ x={k,m,list:[]}; subs.push(x);} x.list.push(m); });
-        return `<div><div class="counthead"><strong>${esc(g)}</strong><em>${ms.length}</em></div>${subs.map(x=>`<div class="fgroup"><div class="fhead"><span>${esc(x.m.functie||'Overig')}</span><span class="r">${x.m._free?'in kantoorlicentie':TYPES[x.m.type].label+' · '+price(T[x.m.type]).replace(/<[^>]+>/g,'')} · ${x.list.length}</span></div><ul>${x.list.map(m=>`<li>${esc(m.naam||'—')}</li>`).join('')}</ul></div>`).join('')}</div>`; }).join('')}</div>
+        return `<div><div class="counthead"><strong>${esc(g)}</strong><em>${ms.length}</em></div>${subs.map(x=>`<div class="fgroup"><div class="fhead"><span>${esc(x.m.functie||'Overig')}</span><span class="r">${x.m._free?'in kantoor-licentie':TYPES[x.m.type].label+' · '+price(T[x.m.type]).replace(/<[^>]+>/g,'')} · ${x.list.length}</span></div><ul>${x.list.map(m=>`<li>${esc(m.naam||'—')}</li>`).join('')}</ul></div>`).join('')}</div>`; }).join('')}</div>
     </section>`;
   }
 
@@ -1082,7 +1082,7 @@ function renderDoc(){
   if(sec.prijs){
     const rows = [];
     rows.push(`<tr class="gh"><td colspan="4">Licentie en gebruikers</td></tr>`);
-    rows.push(`<tr><td>Kantoorlicentie ${esc(P.naam.replace('eBlinqx ',''))}<span class="rowsub">Incl. ${S.licIncl} adviseurgebruiker${S.licIncl==1?'':'s'}</span></td><td class="num">1</td><td class="num">${price(S.licentie)}</td><td class="num">${price(S.licentie)}</td></tr>`);
+    rows.push(`<tr><td>Kantoor-licentie ${esc(P.naam.replace('eBlinqx ',''))}<span class="rowsub">Incl. ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'}</span></td><td class="num">1</td><td class="num">${price(S.licentie)}</td><td class="num">${price(S.licentie)}</td></tr>`);
     ['adviseur','standaard','crm'].forEach(k=>{ if(!r.cnt[k]) return;
       rows.push(`<tr><td>${TYPES[k].label}<span class="rowsub">${TYPES[k].sub}</span></td><td class="num">${r.cnt[k]}</td><td class="num">${price(T[k])}</td><td class="num">${T[k]===null?ASK:eur(r.cnt[k]*T[k])}</td></tr>`); });
     rows.push(`<tr class="subtotal"><td colspan="3">Subtotaal licentie en ${r.n} gebruikers</td><td class="num">${eur(r.sub)}${r.subAsk?' +':''}</td></tr>`);
@@ -1099,7 +1099,7 @@ function renderDoc(){
     }
     h += `<section class="pad alt pagebreak"><div class="eyebrow">Jullie prijs · ${esc(P.naam)}</div>
       <h2>Prijsopbouw per maand</h2>
-      <p class="muted">Op basis van ${r.n} gebruikers: ${r.lic.length} in de kantoorlicentie${['adviseur','standaard','crm'].filter(k=>r.cnt[k]).map(k=>`, ${r.cnt[k]} ${TYPES[k].label.toLowerCase()}${r.cnt[k]==1?'':'s'}`).join('')}. Bedragen per maand, excl. btw.</p>
+      <p class="muted">Op basis van ${r.n} gebruikers: ${r.lic.length} in de kantoor-licentie${['adviseur','standaard','crm'].filter(k=>r.cnt[k]).map(k=>`, ${r.cnt[k]} ${TYPES[k].label.replace(/^(Adviseur|Standaard)/,m=>m.toLowerCase())}${r.cnt[k]==1?'':'s'}`).join('')}. Bedragen per maand, excl. btw.</p>
       <table style="margin-top:16px"><thead><tr><th>Onderdeel</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Per maand</th></tr></thead><tbody>${rows.join('')}</tbody></table>
       <div class="total"><div><div class="lab">Totaal per maand</div><div class="sub">${r.credit.length?'Plus '+esc(names(r.credit.map(a=>a.naam.split(' · ')[0])))+' op basis van gebruik · ':''}${r.ask?'Onderdelen op aanvraag niet meegeteld · ':''}excl. btw</div></div><div class="amt">${eur(r.total)}</div></div>
       ${r.save>0?`<div class="saving" style="margin-top:18px"><h4>Jullie voordeel op de add-ons</h4><dl>
@@ -1207,7 +1207,7 @@ function renderDoc(){
         <p><b>Dossiers.</b> Fair use van ${P.dossiers==='op aanvraag'?'een vast aantal dossiers (op aanvraag)':P.dossiers+' dossiers'} per gebruiker${OVERIG?', extra dossiers kosten € 2,00 per dossier per jaar.':'; extra dossiers zijn voor ASN-kantoren <b>zonder extra kosten</b> (standaard € 2,00 per dossier per jaar).'}</p>
         <p><b>Opslag.</b> Een initiële datalimiet per klant, uit te breiden per GB of per bundel, op basis van fair use.</p>
         <p><b>Modulair uitbreiden.</b> Extra modules worden aan het contract toegevoegd. Per kantoor wordt één variant gekozen, die voor alle gebruikers geldt.</p>
-        <p><b>Rollen aanpassen.</b> Een CRM-gebruiker kan op elk moment worden opgewaardeerd naar standaard- of adviseurgebruiker; de prijs volgt vanaf de eerstvolgende maand.</p>
+        <p><b>Rollen aanpassen.</b> Een CRM-licentie kan op elk moment worden opgewaardeerd naar een standaard- of adviseur-licentie; de prijs volgt vanaf de eerstvolgende maand.</p>
         <p><b>Geldigheid.</b> ${esc(S.voorwaarden)} Geldig tot ${dShort(K.geldig)}.</p>
         ${S.avUrl?`<p><b>Algemene voorwaarden.</b> ${avZin()} Deze zijn te raadplegen en te downloaden via ${avLink(esc(S.avUrl.replace(/^https?:\/\//,'')))}; op verzoek sturen wij ze kosteloos toe.</p>`:''}
       </div></section>`;
@@ -1221,14 +1221,14 @@ function renderDoc(){
       const subs=[]; ms.forEach(m=>{ const k=(m.functie||'—')+'|'+m.type+'|'+m._free; let x=subs.find(y=>y.k===k); if(!x){ x={k,m,list:[]}; subs.push(x);} x.list.push(m); });
       return `<tr class="gh"><td colspan="4">${esc(g)} · ${ms.length}</td></tr>` +
         subs.map(x=>{ const pr=x.m._free?null:T[x.m.type];
-          return `<tr class="fh"><td colspan="3"><b>${esc(x.m.functie||'Overig')}</b><span class="fn">${x.list.length} × ${x.m._free?'in kantoorlicentie':TYPES[x.m.type].label.toLowerCase()}</span></td><td class="num">${x.m._free?'':(pr===null?ASK:eur(pr*x.list.length))}</td></tr>` +
+          return `<tr class="fh"><td colspan="3"><b>${esc(x.m.functie||'Overig')}</b><span class="fn">${x.list.length} × ${x.m._free?'in kantoor-licentie':TYPES[x.m.type].label.replace(/^(Adviseur|Standaard)/,m=>m.toLowerCase())}</span></td><td class="num">${x.m._free?'':(pr===null?ASK:eur(pr*x.list.length))}</td></tr>` +
           x.list.map(m=>`<tr><td class="num" style="text-align:left;padding-left:0">${++i}</td><td>${esc(m.naam)}</td><td>${pill(m)}</td><td class="num">${m._free?'<span class="rowsub" style="margin:0">in licentie</span>':price(T[m.type])}</td></tr>`).join(''); }).join('') +
         `<tr class="subtotal"><td colspan="3">Subtotaal ${esc(g.toLowerCase())}</td><td class="num">${eur(sub)}</td></tr>`; }).join('');
     h += `<section class="pad pagebreak"><div class="eyebrow">Bijlage · gebruikersoverzicht</div>
       <h2>Alle ${r.n} gebruikers en hun rol</h2>
       <p class="muted intro">Dit overzicht vormt de basis voor de prijsopbouw. Wijzigt er iets in de bezetting of de rolindeling, geef het door${S.am.naam?' aan '+esc(S.am.naam):''}, dan passen we de aantallen aan.</p>
       <table style="margin-top:16px"><thead><tr><th style="width:36px">#</th><th>Naam</th><th>Rol in eBlinqx</th><th class="num">Per maand</th></tr></thead><tbody>
-      <tr><td></td><td colspan="2"><b>Kantoorlicentie</b><span class="rowsub">Incl. ${S.licIncl} adviseurgebruiker${S.licIncl==1?'':'s'}</span></td><td class="num">${price(S.licentie)}</td></tr>
+      <tr><td></td><td colspan="2"><b>Kantoor-licentie</b><span class="rowsub">Incl. ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'}</span></td><td class="num">${price(S.licentie)}</td></tr>
       ${body}</tbody></table>
       <div class="total"><div><div class="lab">Totaal licentie en ${r.n} gebruikers</div><div class="sub">Exclusief add-ons · per maand, excl. btw</div></div><div class="amt">${eur(r.sub)}</div></div>
     </section>`;
