@@ -734,7 +734,7 @@ const SECTIES = [
 function blank(){
   const t = todayISO(), y = Number(t.slice(0,4))+1;
   return {
-    klant:{kantoor:'', plaats:'', tav:'', tavFunctie:'', datum:t, start:OVERIG?`${y}-01-01`:'2028-01-01', eind:OVERIG?`${y+2}-12-31`:'2030-12-31', geldig:plusDays(t,30), bestaand:true, huidig:'', lead:'', foto:'', adres:'', logo:'', logoBg:'wit'},
+    klant:{kantoor:'', kvk:'', plaats:'', tav:'', tavFunctie:'', datum:t, start:OVERIG?`${y}-01-01`:'2028-01-01', eind:OVERIG?`${y+2}-12-31`:'2030-12-31', geldig:plusDays(t,30), bestaand:true, huidig:'', lead:'', foto:'', adres:'', logo:'', logoBg:'wit'},
     am:{naam:'', functie:'Accountmanager', email:'', tel:''},
     pakket:'vhc', licentie:660, licIncl:2,
     tarief:{adviseur:275, standaard:220, crm:55},
@@ -752,7 +752,7 @@ function blank(){
 const DEMO_LOGO = 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="90" viewBox="0 0 360 90"><path d="M10 44 45 12l35 32v36H10z" fill="none" stroke="#1F3A68" stroke-width="7" stroke-linejoin="round"/><path d="M32 80V56h26v24" fill="none" stroke="#2E8B6E" stroke-width="7"/><text x="98" y="48" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#1F3A68">Voorbeeld</text><text x="99" y="74" font-family="Helvetica,Arial,sans-serif" font-size="15" letter-spacing="1.5" fill="#2E8B6E">HYPOTHEKEN · VERZEKEREN</text></svg>');
 function demo(){
   const s = blank();
-  Object.assign(s.klant,{kantoor:'Voorbeeld Hypotheken & Verzekeren B.V.', adres:'Voorbeeldstraat 1, 1012 AB Amsterdam', plaats:'Amsterdam',
+  Object.assign(s.klant,{kantoor:'Voorbeeld Hypotheken & Verzekeren B.V.', kvk:'00000000', adres:'Voorbeeldstraat 1, 1012 AB Amsterdam', plaats:'Amsterdam',
     tav:'Sanne de Vries', tavFunctie:'Franchisenemer', bestaand:true, logo:OVERIG?DEMO_LOGO:ASN_LOGO, logoBg:'wit',
     huidig:'Het huidige contract loopt af op 31-12-'+(Number(year(s.klant.start))-1)+', zonder automatische verlenging. Wij begeleiden de overgang, zodat jullie per '+dShort(s.klant.start)+' zonder onderbreking doorwerken.'});
   Object.assign(s.am,TEAM[1]);
@@ -841,6 +841,7 @@ function renderEditor(){
   const s1 = `
     ${fld('Naam kantoor','klant.kantoor',{ph:'Bijv. Kantoor Financieel Advies B.V.'})}
     ${fld('Adres vestiging','klant.adres',{ph:'Straat 1, 1234 AB Plaats'})}
+    ${fld('KvK-nummer','klant.kvk',{ph:'8 cijfers'})}
     <div class="row2">${fld('Plaats','klant.plaats')}${fld('Datum offerte','klant.datum',{type:'date'})}</div>
     <div class="row2">${fld('Ter attentie van','klant.tav',{ph:'Namen contactpersonen'})}${fld('Functie','klant.tavFunctie',{ph:'Bijv. Directie'})}</div>
     <div class="row3">${fld('Ingangsdatum','klant.start',{type:'date'})}${fld('Einddatum','klant.eind',{type:'date'})}${fld('Geldig tot','klant.geldig',{type:'date'})}</div>
@@ -995,7 +996,7 @@ function renderDoc(){
     <p class="lead">${nl(lead)}</p></div>
     ${K.foto?`<figure class="photo"><span class="bk"></span><img src="${esc(K.foto)}" alt="Vestiging ${kantoor}"><figcaption>${esc(K.adres||K.plaats||'')}</figcaption></figure>`:''}</div>
     <div class="meta">
-      <div><strong>Aan</strong>${kantoor}${K.adres?'<br>'+esc(K.adres):(K.plaats?'<br>'+esc(K.plaats):'')}</div>
+      <div><strong>Aan</strong>${kantoor}${K.adres?'<br>'+esc(K.adres):(K.plaats?'<br>'+esc(K.plaats):'')}${K.kvk?'<br>KvK '+esc(K.kvk):''}</div>
       ${K.tav?`<div><strong>T.a.v.</strong>${esc(K.tav)}${K.tavFunctie?'<br>'+esc(K.tavFunctie):''}</div>`:''}
       <div><strong>Datum</strong>${dLong(K.datum)}</div>
       <div><strong>Looptijd</strong>${dShort(K.start)} t/m ${dShort(K.eind)}</div>
@@ -1402,7 +1403,7 @@ $('#fileIn').onchange = e=>{
 function saveKantoor(){
   const k=S.klant;
   download(`Kantoorgegevens ${(k.kantoor||'kantoor').replace(/\.+$/,'')}.json`.replace(/[\\/:*?"<>|]+/g,''), JSON.stringify({app:'offertetool-eblinqx-kantoor',v:1,
-    kantoor:{kantoor:k.kantoor,adres:k.adres,plaats:k.plaats,tav:k.tav,tavFunctie:k.tavFunctie,bestaand:k.bestaand,foto:k.foto,logo:k.logo,logoBg:k.logoBg},
+    kantoor:{kantoor:k.kantoor,kvk:k.kvk,adres:k.adres,plaats:k.plaats,tav:k.tav,tavFunctie:k.tavFunctie,bestaand:k.bestaand,foto:k.foto,logo:k.logo,logoBg:k.logoBg},
     medewerkers:S.medewerkers.map(({naam,functie,groep,type,inLic})=>({naam,functie,groep,type,inLic}))},null,2),'application/json');
 }
 let dirty=false;
