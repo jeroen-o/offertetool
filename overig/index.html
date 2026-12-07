@@ -887,9 +887,9 @@ function renderEditor(){
       ${S.medewerkers.length?`<button class="sbtn" data-act="saveKantoor">${icon('save')} Opslaan als .json</button><button class="sbtn" data-act="sortEmp">${icon('chevron')} Sorteren op rol</button>`:''}
     </div>
     <div id="pasteBox" hidden>
-      <label class="f"><span>Eén medewerker per regel: naam ⇥ functie ⇥ gebruikerstype ⇥ groep</span>
+      <label class="f"><span>Eén medewerker per regel: naam ⇥ functie ⇥ licentie ⇥ groep (kolom A t/m D uit het Excel-aanvraagformulier)</span>
       <textarea id="pasteTxt" rows="5" placeholder="Jan Jansen	Hypotheekadviseur	Adviseur	Adviseurs&#10;Petra Pieters	Office manager	CRM	Binnendienst&#10;Directeur	Directeur	Licentie"></textarea></label>
-      <p class="help">Gebruikerstype: Adviseur, Standaard, CRM of Licentie (= adviseur binnen de kantoor-licentie). Ook ; of , als scheidingsteken.</p>
+      <p class="help">Licentie: Adviseur-licentie, Standaard-licentie, CRM-licentie of In kantoor-licentie (kort mag ook: Adviseur, Standaard, CRM, Licentie). Ook ; of , als scheidingsteken.</p>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="sbtn dark" data-act="pasteAdd">Toevoegen</button><button class="sbtn" data-act="pasteReplace">Vervangen</button></div>
     </div>
     <div class="counts">
@@ -1309,7 +1309,7 @@ ed.addEventListener('change', e=>{
     refresh(true); }
 });
 function parseType(s){ s=(s||'').toLowerCase();
-  if(/lic/.test(s)) return ['adviseur',true]; if(/crm/.test(s)) return ['crm',false];
+  if(/kantoor/.test(s) || /^\s*licentie\s*$/.test(s)) return ['adviseur',true]; if(/crm/.test(s)) return ['crm',false];
   if(/stand|back/.test(s)) return ['standaard',false]; return ['adviseur',false]; }
 function parsePaste(txt){
   return txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
@@ -1317,7 +1317,7 @@ function parsePaste(txt){
     const [naam,functie='',typ='',groep=''] = c.map(x=>x.trim());
     const [type,inLic] = parseType(typ||functie);
     return {id:uid(), naam, functie, type, inLic, groep: groep || (type==='adviseur'?'Adviseurs':'Binnendienst')};
-  }).filter(m=>m.naam && !/^naam$/i.test(m.naam));
+  }).filter(m=>m.naam && !/^naam$/i.test(m.naam) && !/\(voorbeeld\)/i.test(m.naam));
 }
 ed.addEventListener('click', e=>{
   const b = e.target.closest('[data-act]'); if(!b) return;
