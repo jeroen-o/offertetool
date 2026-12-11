@@ -145,6 +145,13 @@
   .ao-top{display:flex;gap:8px;align-items:center}
   .ao-top input[type=checkbox]{width:16px;height:16px;accent-color:var(--k);flex:none}
   .ao-top input[type=text]{font-weight:600}
+  .modesw{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;margin-bottom:12px;padding:8px 10px;background:#F4F6F9;border-radius:6px}
+  .modesw span{font-weight:700}
+  .modesw label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .cnt-head,.cnt{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1fr) 70px 32px;gap:6px;align-items:center}
+  .cnt-head{font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .cnt{margin-bottom:6px}
+  .cnt select,.cnt input{width:100%;min-width:0}
   .ao .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
   .ao details{margin-top:8px}
   .ao details summary{cursor:pointer;font-size:12px;color:var(--muted);font-weight:600}
@@ -738,6 +745,7 @@ function blank(){
     pakket:'vhc', licentie:660, licIncl:2,
     tarief:{adviseur:275, standaard:220, crm:55},
     medewerkers:[],
+    invoer:'namen', aantallen:[],
     addons:ADDON_CATALOG.map(a=>({...clone(a), ...(OVERIG&&KYC_STANDAARD[a.key]||{}), id:uid()})),
     actie:{on:!OVERIG, deadline:plusDays(t,90)},
     staffel:{on:false, noun:'kantoren', telmoment:'', tiers:[{pct:2.5,min:20},{pct:5,min:25},{pct:7.5,min:30}]},
@@ -769,6 +777,7 @@ let S = demo();
 
 /* =================== berekening =================== */
 function calc(){
+  if(ANON()) expandAantallen();
   const r = {n:S.medewerkers.length, lic:[], cnt:{adviseur:0,standaard:0,crm:0}, licExtra:0};
   let freeLeft = S.licIncl;
   S.medewerkers.forEach(m=>{
@@ -804,6 +813,27 @@ function calc(){
   r.credit = r.addons.filter(a=>a.eenheid==='credit');
   r.groups = GROUPS.concat([...new Set(S.medewerkers.map(m=>m.groep))].filter(g=>!GROUPS.includes(g))).filter(g=>S.medewerkers.some(m=>m.groep===g));
   return r;
+}
+/* invoer met alleen aantallen: regels {functie, lic, groep, n} worden naamloze medewerkers */
+const LICS = [['lic','In kantoor-licentie'],['adviseur','Adviseur-licentie'],['standaard','Standaard-licentie'],['crm','CRM-licentie']];
+const ANON = () => S.invoer==='aantal';
+function expandAantallen(){
+  S.medewerkers = [];
+  (S.aantallen||[]).forEach(a=>{ const n=Math.max(0,Math.floor(Number(a.n)||0));
+    for(let i=0;i<n;i++) S.medewerkers.push({id:a.id+'_'+i, naam:'', functie:a.functie||'', groep:a.groep||(a.lic==='crm'||a.lic==='standaard'?'Binnendienst':'Adviseurs'), type:a.lic==='lic'?'adviseur':a.lic, inLic:a.lic==='lic'}); });
+}
+function toAantallen(){
+  const out=[]; S.medewerkers.forEach(m=>{ const lic=m.inLic?'lic':m.type; let x=out.find(y=>y.functie===(m.functie||'')&&y.lic===lic&&y.groep===m.groep);
+    if(!x){ x={id:uid(),functie:m.functie||'',lic,groep:m.groep,n:0}; out.push(x);} x.n++; });
+  return out;
+}
+function parsePasteAantal(txt){
+  return txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const c = l.includes('\t') ? l.split('\t') : l.includes(';') ? l.split(';') : l.split(',');
+    const [functie='',typ='',groep='',n=''] = c.map(x=>x.trim());
+    const [type,inLic] = parseType(typ||functie);
+    return {id:uid(), functie, lic: inLic?'lic':type, groep: groep || (type==='adviseur'?'Adviseurs':'Binnendienst'), n: parseInt(n,10)||0};
+  }).filter(a=>a.n>0 && !/^functie$/i.test(a.functie) && !/\(voorbeeld\)/i.test(a.functie));
 }
 const userPrice = m => m._free ? null : S.tarief[m.type];
 
@@ -878,7 +908,38 @@ function renderEditor(){
       </div>
     </div>`).join('');
   const crmN = r.cnt.crm;
-  const s3 = `
+  const groepOpts = v => GROUPS.concat((S.aantallen||[]).map(a=>a.groep)).filter((g,j,a)=>g&&a.indexOf(g)===j).map(g=>`<option${g===v?' selected':''}>${esc(g)}</option>`).join('');
+  const cnts = (S.aantallen||[]).map((a,i)=>`
+    <div class="cnt" data-c="${i}">
+      <select data-ce="functie"><option value="">Kies functie</option>${FUNCTIES.concat(a.functie&&!FUNCTIES.includes(a.functie)?[a.functie]:[]).map(f=>`<option${f===a.functie?' selected':''}>${esc(f)}</option>`).join('')}</select>
+      <select data-ce="lic">${LICS.map(([k,l])=>`<option value="${k}"${k===a.lic?' selected':''}>${l}</option>`).join('')}</select>
+      <select data-ce="groep">${groepOpts(a.groep)}</select>
+      <input type="number" min="0" step="1" data-ce="n" value="${a.n}" title="Aantal">
+      <button class="ibtn" data-act="delCnt" title="Verwijderen">${icon('delete')}</button>
+    </div>`).join('');
+  const modeSw = `<div class="modesw"><span>Invoeren met</span>
+      <label><input type="radio" name="invoer" data-mode="namen"${ANON()?'':' checked'}> namen per medewerker</label>
+      <label><input type="radio" name="invoer" data-mode="aantal"${ANON()?' checked':''}> alleen aantallen</label></div>`;
+  const s3 = ANON() ? `${modeSw}
+    <p class="help">Geen namen nodig: geef per functie en licentie het aantal gebruikers op. De offerte toont dan alleen aantallen.</p>
+    <div class="cnt-head"><span>Functie</span><span>Licentie</span><span>Groep</span><span>Aantal</span><span></span></div>
+    <div id="cnts">${cnts || '<p class="help">Nog geen regels. Voeg een regel toe of plak uit Excel.</p>'}</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="sbtn dark" data-act="addCnt">${icon('add')} Regel</button>
+      <button class="sbtn" data-act="togglePaste">${icon('copy')} Plakken uit Excel</button>
+      ${(S.aantallen||[]).length?`<button class="sbtn" data-act="saveKantoor">${icon('save')} Opslaan als .json</button>`:''}
+    </div>
+    <div id="pasteBox" hidden>
+      <label class="f"><span>Eén regel per functie: functie ⇥ licentie ⇥ groep ⇥ aantal (tabblad Aantallen uit het Excel-aanvraagformulier)</span>
+      <textarea id="pasteTxt" rows="5" placeholder="Hypotheekadviseur	Adviseur-licentie	Adviseurs	6&#10;Office manager	CRM-licentie	Binnendienst	2"></textarea></label>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="sbtn dark" data-act="pasteCntAdd">Toevoegen</button><button class="sbtn" data-act="pasteCntReplace">Vervangen</button></div>
+    </div>
+    <div class="counts">
+      <span><b>${r.n}</b> gebruikers</span><span><b>${r.lic.length}</b> in licentie</span>
+      <span><b>${r.cnt.adviseur}</b> adviseur</span><span><b>${r.cnt.standaard}</b> standaard</span><span><b>${r.cnt.crm}</b> CRM</span>
+    </div>
+    ${r.licExtra?`<div class="warn">${r.licExtra} gebruiker(s) staan op “in kantoor-licentie”, maar de licentie bevat ${S.licIncl} gebruikers. De rest wordt als losse gebruiker berekend.</div>`:''}
+    ${crmN?`<div class="ok">${crmN} CRM-licentie(s): de offerte bevat automatisch een controle-opmerking over de rolindeling.</div>`:''}` : `${modeSw}
     <div class="emp-head"><span>Naam</span><span>Functie</span><span>Gebruikerstype</span><span></span><span></span></div>
     <div id="emps">${emps || '<p class="help">Nog geen medewerkers. Voeg ze toe of plak een lijst uit Excel.</p>'}</div>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
@@ -1031,7 +1092,7 @@ function renderDoc(){
       <p class="muted intro">Bezetting en rolindeling zoals afgestemd. Klopt de bezetting niet meer? Dan passen we de aantallen aan.</p>
       <div class="team">${r.groups.map(g=>{ const ms=S.medewerkers.filter(m=>m.groep===g);
         const subs=[]; ms.forEach(m=>{ const k=(m.functie||'—')+'|'+m.type+'|'+m._free; let x=subs.find(y=>y.k===k); if(!x){ x={k,m,list:[]}; subs.push(x);} x.list.push(m); });
-        return `<div><div class="counthead"><strong>${esc(g)}</strong><em>${ms.length}</em></div>${subs.map(x=>`<div class="fgroup"><div class="fhead"><span>${esc(x.m.functie||'Overig')}</span><span class="r">${x.m._free?'in kantoor-licentie':TYPES[x.m.type].label+' · '+price(T[x.m.type]).replace(/<[^>]+>/g,'')} · ${x.list.length}</span></div><ul>${x.list.map(m=>`<li>${esc(m.naam||'—')}</li>`).join('')}</ul></div>`).join('')}</div>`; }).join('')}</div>
+        return `<div><div class="counthead"><strong>${esc(g)}</strong><em>${ms.length}</em></div>${subs.map(x=>`<div class="fgroup"><div class="fhead"><span>${esc(x.m.functie||'Overig')}</span><span class="r">${x.m._free?'in kantoor-licentie':TYPES[x.m.type].label+' · '+price(T[x.m.type]).replace(/<[^>]+>/g,'')} · ${x.list.length}</span></div>${ANON()?'':`<ul>${x.list.map(m=>`<li>${esc(m.naam||'—')}</li>`).join('')}</ul>`}</div>`).join('')}</div>`; }).join('')}</div>
     </section>`;
   }
 
@@ -1222,12 +1283,12 @@ function renderDoc(){
       return `<tr class="gh"><td colspan="4">${esc(g)} · ${ms.length}</td></tr>` +
         subs.map(x=>{ const pr=x.m._free?null:T[x.m.type];
           return `<tr class="fh"><td colspan="3"><b>${esc(x.m.functie||'Overig')}</b><span class="fn">${x.list.length} × ${x.m._free?'in kantoor-licentie':TYPES[x.m.type].label.replace(/^(Adviseur|Standaard)/,m=>m.toLowerCase())}</span></td><td class="num">${x.m._free?'':(pr===null?ASK:eur(pr*x.list.length))}</td></tr>` +
-          x.list.map(m=>`<tr><td class="num" style="text-align:left;padding-left:0">${++i}</td><td>${esc(m.naam)}</td><td>${pill(m)}</td><td class="num">${m._free?'<span class="rowsub" style="margin:0">in licentie</span>':price(T[m.type])}</td></tr>`).join(''); }).join('') +
+          (ANON()?'':x.list.map(m=>`<tr><td class="num" style="text-align:left;padding-left:0">${++i}</td><td>${esc(m.naam)}</td><td>${pill(m)}</td><td class="num">${m._free?'<span class="rowsub" style="margin:0">in licentie</span>':price(T[m.type])}</td></tr>`).join('')); }).join('') +
         `<tr class="subtotal"><td colspan="3">Subtotaal ${esc(g.toLowerCase())}</td><td class="num">${eur(sub)}</td></tr>`; }).join('');
     h += `<section class="pad pagebreak"><div class="eyebrow">Bijlage · gebruikersoverzicht</div>
       <h2>Alle ${r.n} gebruikers en hun rol</h2>
       <p class="muted intro">Dit overzicht vormt de basis voor de prijsopbouw. Wijzigt er iets in de bezetting of de rolindeling, geef het door${S.am.naam?' aan '+esc(S.am.naam):''}, dan passen we de aantallen aan.</p>
-      <table style="margin-top:16px"><thead><tr><th style="width:36px">#</th><th>Naam</th><th>Rol in eBlinqx</th><th class="num">Per maand</th></tr></thead><tbody>
+      <table style="margin-top:16px"><thead><tr>${ANON()?'<th colspan="3">Functie en licentie</th>':'<th style="width:36px">#</th><th>Naam</th><th>Rol in eBlinqx</th>'}<th class="num">Per maand</th></tr></thead><tbody>
       <tr><td></td><td colspan="2"><b>Kantoor-licentie</b><span class="rowsub">Incl. ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'}</span></td><td class="num">${price(S.licentie)}</td></tr>
       ${body}</tbody></table>
       <div class="total"><div><div class="lab">Totaal licentie en ${r.n} gebruikers</div><div class="sub">Exclusief add-ons · per maand, excl. btw</div></div><div class="amt">${eur(r.sub)}</div></div>
@@ -1275,6 +1336,8 @@ ed.addEventListener('input', e=>{
     refresh(t.tagName==='SELECT');
     return;
   }
+  const cr = t.closest('.cnt');
+  if(cr && t.dataset.ce==='n'){ S.aantallen[cr.dataset.c].n = parseInt(t.value,10)||0; refresh(); return; }
   const emp = t.closest('.emp');
   if(emp && t.dataset.e && t.type!=='checkbox' && t.tagName!=='SELECT'){ S.medewerkers[emp.dataset.i][t.dataset.e]=t.value; refresh(); return; }
   const ao = t.closest('.ao');
@@ -1296,6 +1359,14 @@ ed.addEventListener('change', e=>{
   }
   if(t.id==='teamSel'){ if(/^\d+$/.test(t.value)) Object.assign(S.am,TEAM[+t.value]); else Object.assign(S.am,{naam:'',functie:t.value==='x'?'Accountmanager':'',email:'',tel:''}); refresh(true); return; }
   if(t.dataset.mod){ S.modules[t.dataset.mod]=t.checked; refresh(true); return; }
+  if(t.dataset.mode){ if(t.dataset.mode==='aantal' && !ANON()){ S.aantallen=toAantallen(); S.invoer='aantal'; }
+    else if(t.dataset.mode==='namen' && ANON()){ expandAantallen(); S.medewerkers=S.medewerkers.map(m=>({...m,id:uid()})); S.invoer='namen'; }
+    refresh(true); return; }
+  const crc = t.closest('.cnt');
+  if(crc && t.dataset.ce){ const a=S.aantallen[crc.dataset.c]; if(t.dataset.ce==='n') a.n=parseInt(t.value,10)||0; else a[t.dataset.ce]=t.value;
+    if(t.dataset.ce==='lic' && !a._g) a.groep = (t.value==='crm'||t.value==='standaard')?'Binnendienst':'Adviseurs';
+    if(t.dataset.ce==='groep') a._g=true;
+    refresh(true); return; }
   const emp = t.closest('.emp');
   if(emp && t.dataset.e==='functieSel'){ const i=+emp.dataset.i, m=S.medewerkers[i];
     if(t.value==='__x'){ m._fAnders=true; if(FUNCTIES.includes(m.functie)) m.functie=''; refresh(true);
@@ -1325,6 +1396,10 @@ ed.addEventListener('click', e=>{
   if(a==='addEmp'){ S.medewerkers.push({id:uid(),naam:'',functie:'',groep:'Adviseurs',type:'adviseur',inLic:false}); refresh(true);
     setTimeout(()=>{ const ins=ed.querySelectorAll('#emps .emp input[data-e=naam]'); ins[ins.length-1]?.focus(); },30); }
   if(a==='del'){ S.medewerkers.splice(b.closest('.emp').dataset.i,1); refresh(true); }
+  if(a==='addCnt'){ (S.aantallen=S.aantallen||[]).push({id:uid(),functie:'',lic:'adviseur',groep:'Adviseurs',n:1}); refresh(true); }
+  if(a==='delCnt'){ S.aantallen.splice(b.closest('.cnt').dataset.c,1); refresh(true); }
+  if(a==='pasteCntAdd'||a==='pasteCntReplace'){ const list=parsePasteAantal($('#pasteTxt').value); if(!list.length) return;
+    S.aantallen = a==='pasteCntAdd' ? (S.aantallen||[]).concat(list) : list; refresh(true); }
   if(a==='dup'){ const i=+b.closest('.emp').dataset.i; S.medewerkers.splice(i+1,0,{...clone(S.medewerkers[i]),id:uid(),naam:'',inLic:false}); refresh(true); }
   if(a==='sortEmp'){ const o={adviseur:0,standaard:1,crm:2}; S.medewerkers.sort((x,y)=>(GROUPS.indexOf(x.groep)-GROUPS.indexOf(y.groep))||((y.inLic?1:0)-(x.inLic?1:0))||(o[x.type]-o[y.type])); refresh(true); }
   if(a==='togglePaste'){ const p=$('#pasteBox'); p.hidden=!p.hidden; if(!p.hidden) $('#pasteTxt').focus(); }
@@ -1389,6 +1464,7 @@ $('#fileIn').onchange = e=>{
         if(pendingHome==='kantoor'){ const keep=S.brochures; S=blank(); S.brochures=keep; }
         Object.assign(S.klant, j.kantoor||{});
         S.medewerkers=(j.medewerkers||[]).map(m=>({id:uid(),naam:'',functie:'',groep:'Adviseurs',type:'adviseur',inLic:false,...m}));
+        S.invoer = j.invoer==='aantal'?'aantal':'namen'; S.aantallen=(j.aantallen||[]).map(a=>({id:uid(),...a}));
         pendingHome=null; refresh(true); showHome(false); return; }
       const d=j.data||j; const b=blank();
       S = {...b, ...d, klant:{...b.klant,...d.klant}, am:{...b.am,...d.am}, tarief:{...b.tarief,...d.tarief}, actie:{...b.actie,...d.actie}, staffel:{...b.staffel,...d.staffel}, secties:{...b.secties,...d.secties}};
@@ -1403,6 +1479,7 @@ function saveKantoor(){
   const k=S.klant;
   download(`Kantoorgegevens ${(k.kantoor||'kantoor').replace(/\.+$/,'')}.json`.replace(/[\\/:*?"<>|]+/g,''), JSON.stringify({app:'offertetool-eblinqx-kantoor',v:1,
     kantoor:{kantoor:k.kantoor,kvk:k.kvk,adres:k.adres,plaats:k.plaats,tav:k.tav,tavFunctie:k.tavFunctie,bestaand:k.bestaand,foto:k.foto,logo:k.logo,logoBg:k.logoBg},
+    invoer:S.invoer||'namen', aantallen:(S.aantallen||[]).map(({functie,lic,groep,n})=>({functie,lic,groep,n})),
     medewerkers:S.medewerkers.map(({naam,functie,groep,type,inLic})=>({naam,functie,groep,type,inLic}))},null,2),'application/json');
 }
 let dirty=false;
