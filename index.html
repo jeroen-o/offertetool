@@ -735,8 +735,8 @@ const ADDON_CATALOG = [
 const TEGOED_OMS = 'Eén tegoed per maand voor al het verbruik: brondata ophalen (Ockto), PEP- en sanctiechecks, AI-acties zoals Quinn Mail, AI-Schade, extra premievergelijkingen en Hypotheek Advies Coach. Meerverbruik wordt achteraf per maand afgerekend tegen dezelfde prijzen.';
 const TEGOED_CATALOG = [
   {key:'tegoed', naam:'Verbruikstegoed S', sub:'€ 50,00 tegoed per maand · klein kantoor', lijst:50, actie:null, eenheid:'pm', icon:'calculate', on:false, oms:TEGOED_OMS},
-  {key:'tegoed', naam:'Verbruikstegoed M', sub:'€ 150,00 tegoed per maand · gemiddeld kantoor', lijst:150, actie:null, eenheid:'pm', icon:'calculate', on:true, oms:TEGOED_OMS},
-  {key:'tegoed', naam:'Verbruikstegoed L', sub:'€ 400,00 tegoed per maand · groot kantoor of intensief gebruik', lijst:400, actie:null, eenheid:'pm', icon:'calculate', on:false, oms:TEGOED_OMS},
+  {key:'tegoed', naam:'Verbruikstegoed M', sub:'€ 157,50 tegoed per maand (5% extra) · gemiddeld kantoor', lijst:150, actie:null, eenheid:'pm', icon:'calculate', on:true, oms:TEGOED_OMS},
+  {key:'tegoed', naam:'Verbruikstegoed L', sub:'€ 440,00 tegoed per maand (10% extra) · groot kantoor of intensief gebruik', lijst:400, actie:null, eenheid:'pm', icon:'calculate', on:false, oms:TEGOED_OMS},
   {key:'websitetools', naam:'WebsiteTools Pro', sub:'Vaste module · incl. 150 sessies', lijst:75, actie:null, eenheid:'pm', icon:'dashboard', on:true,
     oms:'Rekentools en leadformulieren op de eigen website, ook buiten kantoortijd. Klanten komen beter voorbereid naar het eerste gesprek.'},
   {key:'slimform', naam:'Slimme Formulieren Pro', sub:'Vaste module', lijst:62, actie:null, eenheid:'pm', icon:'document', on:false,
@@ -1376,7 +1376,7 @@ function renderDoc(){
   /* bijlage tarieven add-ons */
   if(sec.tarieven!==false){
     let n=0;
-    const TAB = S.aoModel==='tegoed' ? [['Verbruikstegoed per maand',TEGOED_CATALOG.filter(a=>a.key==='tegoed').map(a=>[a.naam,a.sub.split(' · ')[1]||'',a.lijst])],['Afschrijving van het tegoed',TEGOED_PRIJZEN.map(([n,u,p])=>[n,u,p,'per handeling'])],['Vaste modules',[...TEGOED_CATALOG.filter(a=>a.key!=='tegoed').map(a=>[a.naam,a.oms,a.lijst]),['Risicomanagement','Per gebruiker',53]]]] : ADDON_TARIEVEN;
+    const TAB = S.aoModel==='tegoed' ? [['Verbruikstegoed per maand',TEGOED_CATALOG.filter(a=>a.key==='tegoed').map(a=>[a.naam,a.sub,a.lijst])],['Afschrijving van het tegoed',TEGOED_PRIJZEN.map(([n,u,p])=>[n,u,p,'per handeling'])],['Vaste modules',[...TEGOED_CATALOG.filter(a=>a.key!=='tegoed').map(a=>[a.naam,a.oms,a.lijst]),['Risicomanagement','Per gebruiker',53]]]] : ADDON_TARIEVEN;
     const rows = TAB.map(([g,items])=>`<tr class="gh"><td colspan="4">${esc(g)}</td></tr>`+items.map(([naam,oms,pr,unit])=>`<tr><td class="num" style="text-align:left;padding-left:0;color:var(--muted)">${++n}</td><td><b>${esc(naam)}</b></td><td>${oms?esc(oms):'<span class="muted">–</span>'}</td><td class="num">${typeof pr==='string'?pr:eur(pr)}${unit?`<span class="rowsub" style="text-align:right">${unit}</span>`:''}</td></tr>`).join('')).join('');
     h += `<section class="pad pagebreak tarieven"><div class="eyebrow">Bijlage · tarieven add-ons</div>
       <h2>Add-ons per kantoor</h2>
