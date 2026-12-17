@@ -57,6 +57,12 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
 .fit>div{border:1px solid var(--line);border-top:3px solid var(--k);padding:12px 14px}
 .fit>div:last-child{border-top-color:var(--y)}
 .fit p{margin:4px 0 0;font-size:13px}
+.fit>div{display:flex;flex-direction:column}
+.fit a.tl{margin-top:auto;padding-top:10px;font-size:13px;font-weight:700;color:var(--k);text-decoration:none}
+.fit a.tl:hover{text-decoration:underline}
+.pk{scroll-margin-top:70px}
+html{scroll-behavior:smooth}
+@media print{.fit a.tl{display:none}}
 @media (max-width:860px){.fit{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.fit{grid-template-columns:1fr}}
 @media print{.scroll{overflow:visible;border:0}table.cmp{min-width:0;font-size:9.5px}table.cmp th,table.cmp td{padding:5px 6px}table.cmp tbody th{min-width:0}
@@ -156,12 +162,12 @@ table.dt thead th:last-child{background:var(--k);color:#fff}
       </tbody>
     </table></div>
     <div class="fit">
-      <div><b>Hypotheek Advies</b><p>Je adviseert en vraagt aan via HDN, maar hebt geen binnendienst die de bemiddeling afhandelt. Alleen adviseurs en ondersteuning.</p></div>
-      <div><b>Hypotheek Advies + Bemiddeling Start</b><p>Instap voor het kleine kantoor dat advies én bemiddeling doet. Klantportaal zonder eigen huisstijl.</p></div>
-      <div><b>Hypotheek Advies &amp; Bemiddeling</b><p>Het volledige advies- en bemiddelingstraject met binnendienst, klantportaal in je eigen huisstijl.</p></div>
-      <div><b>Hypotheek Compleet</b><p>Alles van Advies &amp; Bemiddeling plus actief beheer: eBlinqx Signalen inbegrepen, zodat klanten na het passeren in beeld blijven.</p></div>
-      <div><b>Verzekering Provinciaal</b><p>Voor het schadekantoor: polisadministratie, prolongatie, incasso en schade, met Premievergelijk Basis. Geen hypotheekadvies.</p></div>
-      <div><b>V&amp;H Compleet</b><p>Alles voor verzekering &amp; hypotheek en eBlinqx Connect CRM in één dossier, zonder volmacht. De breedste inhoud, de hoogste fair use en Signalen inbegrepen.</p></div>
+      <div><b>Hypotheek Advies</b><p>Je adviseert en vraagt aan via HDN, maar hebt geen binnendienst die de bemiddeling afhandelt. Alleen adviseurs en ondersteuning.</p><a class="tl" href="#hyp-advies">Bekijk de tarieven →</a></div>
+      <div><b>Hypotheek Advies + Bemiddeling Start</b><p>Instap voor het kleine kantoor dat advies én bemiddeling doet. Klantportaal zonder eigen huisstijl.</p><a class="tl" href="#hyp-start">Bekijk de tarieven →</a></div>
+      <div><b>Hypotheek Advies &amp; Bemiddeling</b><p>Het volledige advies- en bemiddelingstraject met binnendienst, klantportaal in je eigen huisstijl.</p><a class="tl" href="#hyp-ab">Bekijk de tarieven →</a></div>
+      <div><b>Hypotheek Compleet</b><p>Alles van Advies &amp; Bemiddeling plus actief beheer: eBlinqx Signalen inbegrepen, zodat klanten na het passeren in beeld blijven.</p><a class="tl" href="#hyp-compleet">Bekijk de tarieven →</a></div>
+      <div><b>Verzekering Provinciaal</b><p>Voor het schadekantoor: polisadministratie, prolongatie, incasso en schade, met Premievergelijk Basis. Geen hypotheekadvies.</p><a class="tl" href="#verz-prov">Bekijk de tarieven →</a></div>
+      <div><b>V&amp;H Compleet</b><p>Alles voor verzekering &amp; hypotheek en eBlinqx Connect CRM in één dossier, zonder volmacht. De breedste inhoud, de hoogste fair use en Signalen inbegrepen.</p><a class="tl" href="#vhc-pk">Bekijk de tarieven →</a></div>
     </div>
   </section>
 
@@ -181,7 +187,7 @@ table.dt thead th:last-child{background:var(--k);color:#fff}
   <section id="vhc">
     <h2>eBlinqx V&amp;H Compleet</h2>
     <p class="lead">Het complete platform voor het allround advieskantoor dat zowel hypotheken als verzekeringen doet. In één systeem: eBlinqx Connect CRM met volledige dossiervorming, hypotheekbemiddeling, polisadministratie, schadeafhandeling, workflows, vergelijken, klantportalen en proactief klantbeheer.</p>
-    <div class="pk"><h3>eBlinqx V&amp;H Compleet <small>Hypotheek + verzekering</small></h3>
+    <div class="pk" id="vhc-pk"><h3>eBlinqx V&amp;H Compleet <small>Hypotheek + verzekering</small></h3>
       <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie<span class="sub">Inclusief 2 adviseur-licenties</span></td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 690,00</td></tr>
         <tr><td>Adviseur-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 285,00</td></tr>
@@ -194,7 +200,7 @@ table.dt thead th:last-child{background:var(--k);color:#fff}
     <h2>eBlinqx Hypotheek</h2>
     <p class="lead">Hypotheeksoftware voor kantoren die zich volledig op hypotheekadvies richten, van zelfstandig adviseur tot groot advieskantoor. Je begeleidt de klant van oriëntatie tot nazorg in één platform. Er zijn vier pakketten, van alleen advies tot het complete hypotheekproces.</p>
 
-    <div class="pk"><h3>eBlinqx Hypotheek Advies <small>Alleen het adviestraject</small></h3>
+    <div class="pk" id="hyp-advies"><h3>eBlinqx Hypotheek Advies <small>Alleen het adviestraject</small></h3>
       <p class="wat">Voor de adviseur die adviseert en de aanvraag niet zelf bemiddelt. Geen standaard-licenties: alleen adviseurs en ondersteuning.</p>
       <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 165,00</td></tr>
@@ -202,7 +208,7 @@ table.dt thead th:last-child{background:var(--k);color:#fff}
         <tr><td>CRM-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 58,00</td></tr>
       </tbody></table></div>
 
-    <div class="pk"><h3>eBlinqx Hypotheek Advies + Bemiddeling Start <small>Voor kleine kantoren</small></h3>
+    <div class="pk" id="hyp-start"><h3>eBlinqx Hypotheek Advies + Bemiddeling Start <small>Voor kleine kantoren</small></h3>
       <p class="wat">Advies én bemiddeling voor het kleine kantoor. De kantoor-licentie dekt de eerste adviseur. De tweede adviseur heeft een lager tarief, en vanaf de derde geldt het tarief voor extra adviseurs.</p>
       <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 165,00</td></tr>
@@ -212,7 +218,7 @@ table.dt thead th:last-child{background:var(--k);color:#fff}
         <tr><td>CRM-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 58,00</td></tr>
       </tbody></table></div>
 
-    <div class="pk"><h3>eBlinqx Hypotheek Advies &amp; Bemiddeling <small>Advies en aanvraag</small></h3>
+    <div class="pk" id="hyp-ab"><h3>eBlinqx Hypotheek Advies &amp; Bemiddeling <small>Advies en aanvraag</small></h3>
       <p class="wat">Het volledige advies- en bemiddelingstraject: van inventarisatie en advies tot de aanvraag bij de geldverstrekker en het opvolgen van aanvraagberichten. Voor kantoren met adviseurs en een binnendienst.</p>
       <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 275,00</td></tr>
@@ -221,7 +227,7 @@ table.dt thead th:last-child{background:var(--k);color:#fff}
         <tr><td>CRM-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 58,00</td></tr>
       </tbody></table></div>
 
-    <div class="pk"><h3>eBlinqx Hypotheek Compleet <small>Het hele hypotheekproces</small></h3>
+    <div class="pk" id="hyp-compleet"><h3>eBlinqx Hypotheek Compleet <small>Het hele hypotheekproces</small></h3>
       <p class="wat">Het complete hypotheekproces in één systeem: oriëntatie, inventarisatie, advies, bemiddeling en actief beheer en nazorg. Voor kantoren die de klant ook na het passeren actief blijven begeleiden.</p>
       <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 410,00</td></tr>
@@ -234,7 +240,7 @@ table.dt thead th:last-child{background:var(--k);color:#fff}
   <section id="verz">
     <h2>eBlinqx Verzekering</h2>
     <p class="lead">Het verzekeringsproces vanuit één systeem: van lead en advies tot polisadministratie, mutaties, schadeafhandeling en nazorg. Ook voor zelfincasserende kantoren.</p>
-    <div class="pk"><h3>eBlinqx Verzekering Provinciaal <small>Voor het provinciale verzekeringskantoor</small></h3>
+    <div class="pk" id="verz-prov"><h3>eBlinqx Verzekering Provinciaal <small>Voor het provinciale verzekeringskantoor</small></h3>
       <p class="wat">Voor kantoren die schadeverzekeringen bemiddelen en beheren. Medewerkers werken met een standaard-licentie; ondersteuning met een CRM-licentie.</p>
       <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 460,00</td></tr>
