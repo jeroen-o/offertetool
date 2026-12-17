@@ -744,6 +744,19 @@ const SECTIES = [
   ['brochure','Modules uit de brochure'],['waarde','Wat het oplevert'],['vervolg','Vervolgstappen & akkoord'],['voorwaarden','Goed om te weten'],['bijlage','Bijlage gebruikersoverzicht'],['tarieven','Bijlage tarieven add-ons per kantoor']
 ];
 
+/* contractduur: 3 jaar = standaardtarief; % op licentie/gebruikers (pm) en eenmalige kosten (een) */
+const LOOPTIJDEN = {
+  '1':{jaren:1, mnd:12, pm:20, een:20, label:'1 jaar'},
+  '3':{jaren:3, mnd:36, pm:0, een:0, label:'3 jaar'},
+  '5':{jaren:5, mnd:60, pm:-10, een:-50, label:'5 jaar'}
+};
+const LT = () => LOOPTIJDEN[S.duur] || LOOPTIJDEN['3'];
+const rnd2 = v => Math.round(v*100)/100;
+const ltAdj = (v,pct) => v==null ? v : rnd2(v*(1+pct/100));
+const EL = () => ltAdj(S.licentie, LT().pm);
+const effT = () => Object.fromEntries(['adviseur','standaard','crm'].map(k=>[k, ltAdj(S.tarief[k], LT().pm)]));
+const ltPct = p => (p>0?'+':'−')+Math.abs(p)+'%';
+const plusMnd = (iso,m) => { const d=new Date(iso+'T12:00:00'); d.setMonth(d.getMonth()+m); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); };
 const EENMALIG = [
   {key:'impl', naam:'Implementatie eBlinqx V&H Compleet', sub:'Inrichting van de omgeving, exclusief training', bedrag:2950},
   {key:'trhyp', naam:'Training Hypotheekadvies op locatie', sub:'', bedrag:1495},
@@ -760,6 +773,7 @@ function blank(){
     tarief:{...TARIEFJAREN[TJ_DEFAULT].tarief},
     medewerkers:[],
     invoer:'namen', aantallen:[],
+    duur:'3',
     eenmalig:EENMALIG.map(e=>({...e, on:true, gratis:!OVERIG})),
     addons:ADDON_CATALOG.map(a=>({...clone(a), ...(OVERIG&&KYC_STANDAARD[a.key]||{}), id:uid()})),
     actie:{on:!OVERIG, deadline:plusDays(t,90)},
@@ -800,10 +814,10 @@ function calc(){
     if(m.inLic && freeLeft>0){ m._free=true; freeLeft--; r.lic.push(m); }
     else { r.cnt[m.type]++; if(m.inLic) r.licExtra++; }
   });
-  const T = S.tarief;
-  r.licPrice = S.licentie;
+  const T = effT();
+  r.licPrice = EL();
   r.usersAsk = ['adviseur','standaard','crm'].some(k=>r.cnt[k]>0 && (T[k]===null));
-  r.sub = (S.licentie||0) + ['adviseur','standaard','crm'].reduce((a,k)=>a + r.cnt[k]*(T[k]||0),0);
+  r.sub = (EL()||0) + ['adviseur','standaard','crm'].reduce((a,k)=>a + r.cnt[k]*(T[k]||0),0);
   r.subAsk = S.licentie===null || r.usersAsk;
   const act = S.actie.on;
   r.addons = S.addons.filter(a=>a.on);
@@ -822,8 +836,9 @@ function calc(){
   r.total = r.sub + r.aoPay;
   const aoOn = k => r.addons.some(a=>a.key===k);
   r.een = (S.eenmalig||[]).filter(e=>e.on && (!e.ao || aoOn(e.ao)));
-  r.eenLijst = r.een.reduce((t,e)=>t+(e.bedrag||0),0);
-  r.eenPay = r.een.reduce((t,e)=>t+(e.gratis?0:(e.bedrag||0)),0);
+  r.een.forEach(e=>e._b = ltAdj(e.bedrag||0, LT().een));
+  r.eenLijst = r.een.reduce((t,e)=>t+e._b,0);
+  r.eenPay = r.een.reduce((t,e)=>t+(e.gratis?0:e._b),0);
   r.ask = r.subAsk || r.aoAsk;
   r.months = months(S.klant.start, S.klant.eind);
   r.year = r.total*12;
@@ -854,7 +869,7 @@ function parsePasteAantal(txt){
     return {id:uid(), functie, lic: inLic?'lic':type, groep: groep || (type==='adviseur'?'Adviseurs':'Binnendienst'), n: parseInt(n,10)||0};
   }).filter(a=>a.n>0 && !/^functie$/i.test(a.functie) && !/\(voorbeeld\)/i.test(a.functie));
 }
-const userPrice = m => m._free ? null : S.tarief[m.type];
+const userPrice = m => m._free ? null : effT()[m.type];
 
 /* =================== editor =================== */
 function fld(label, path, opts={}){
@@ -892,7 +907,8 @@ function renderEditor(){
     ${fld('KvK-nummer','klant.kvk',{ph:'8 cijfers'})}
     <div class="row2">${fld('Plaats','klant.plaats')}${fld('Datum offerte','klant.datum',{type:'date'})}</div>
     <div class="row2">${fld('Ter attentie van','klant.tav',{ph:'Namen contactpersonen'})}${fld('Functie','klant.tavFunctie',{ph:'Bijv. Directie'})}</div>
-    <div class="row3">${fld('Ingangsdatum','klant.start',{type:'date'})}${fld('Einddatum (standaard 36 mnd)','klant.eind',{type:'date'})}${fld('Geldig tot','klant.geldig',{type:'date'})}</div>
+    <label class="f"><span>Contractduur</span><select id="duurSel">${Object.entries(LOOPTIJDEN).map(([k,l])=>`<option value="${k}"${(S.duur||'3')===k?' selected':''}>${l.label}${l.pm||l.een?` (maandtarief ${ltPct(l.pm)}, eenmalig ${ltPct(l.een)})`:' (standaardtarieven)'}</option>`).join('')}</select></label>
+    <div class="row3">${fld('Ingangsdatum','klant.start',{type:'date'})}${fld('Einddatum','klant.eind',{type:'date'})}${fld('Geldig tot','klant.geldig',{type:'date'})}</div>
     ${fld('Bestaande eBlinqx-klant (team is al getraind)','klant.bestaand',{type:'check'})}
     ${fld('Huidige situatie / overstap (optioneel)','klant.huidig',{type:'area',rows:2,ph:'Bijv. Het huidige contract loopt af op …'})}
     ${fld('Eigen introtekst (leeg = automatisch)','klant.lead',{type:'area',rows:3})}
@@ -924,7 +940,7 @@ function renderEditor(){
       <div class="sub">
         <select data-e="groep">${r.groups.concat(GROUPS).filter((g,j,a)=>a.indexOf(g)===j).map(g=>`<option${g===m.groep?' selected':''}>${esc(g)}</option>`).join('')}</select>
         <label><input type="checkbox" data-e="inLic"${m.inLic?' checked':''}> in kantoor-licentie</label>
-        <span class="price">${m._free?'in licentie':price(S.tarief[m.type]).replace(/<[^>]+>/g,'')}</span>
+        <span class="price">${m._free?'in licentie':price(effT()[m.type]).replace(/<[^>]+>/g,'')}</span>
       </div>
     </div>`).join('');
   const crmN = r.cnt.crm;
@@ -1053,7 +1069,7 @@ const avZin = () => S.avUrl ? `Op dit voorstel en de daaruit voortvloeiende over
 const names = arr => arr.length<2 ? (arr[0]||'') : arr.slice(0,-1).join(', ')+' en '+arr[arr.length-1];
 
 function renderDoc(){
-  const r = calc(), K = S.klant, P = PAKKETTEN[S.pakket], T = S.tarief, sec = S.secties;
+  const r = calc(), K = S.klant, P = PAKKETTEN[S.pakket], T = effT(), sec = S.secties;
   const kantoor = esc(K.kantoor || '[Naam kantoor]');
   const periode = `${year(K.start)}–${year(K.eind)}`;
   const deadline = dShort(S.actie.deadline);
@@ -1103,7 +1119,7 @@ function renderDoc(){
       <p class="intro">Naast de kantoor-licentie, waarin ${S.licIncl} gebruiker${S.licIncl==1?'':'s'} ${S.licIncl==1?'is':'zijn'} inbegrepen, kent eBlinqx drie gebruikersrollen. Zo betaalt iedere medewerker voor wat hij of zij daadwerkelijk gebruikt, zonder dat er functionaliteit verdwijnt waar wél mee gewerkt wordt.</p>
       <table class="roles" style="margin-top:18px"><thead><tr><th>Rol</th><th>Toegang</th><th class="num">Aantal</th><th class="num">Per maand per licentie</th></tr></thead><tbody>
         ${['crm','standaard','adviseur'].map(k=>`<tr><td>${TYPES[k].label}</td><td>${esc(TYPES[k].desc)}</td><td class="num">${r.cnt[k]}</td><td class="num">${price(T[k])}</td></tr>`).join('')}
-        <tr><td>Kantoor-licentie</td><td>De kantoor-licentie ${esc(P.naam.replace('eBlinqx ',''))} met ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'} inbegrepen.</td><td class="num">1</td><td class="num">${price(S.licentie)}</td></tr>
+        <tr><td>Kantoor-licentie</td><td>De kantoor-licentie ${esc(P.naam.replace('eBlinqx ',''))} met ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'} inbegrepen.</td><td class="num">1</td><td class="num">${price(EL())}</td></tr>
       </tbody></table>
       ${r.cnt.crm?`<div class="note" style="margin-top:18px"><strong>Let op bij de indeling.</strong> ${r.cnt.crm} medewerker${r.cnt.crm==1?' staat':'s staan'} met een CRM-licentie ingedeeld. Doet een van hen polisadministratie, mutaties of bemiddeling, dan is daarvoor een standaard-licentie nodig (${price(T.standaard)} per maand). Controleer dit per medewerker voordat het contract wordt getekend.</div>`:''}
     </section>`;
@@ -1167,7 +1183,7 @@ function renderDoc(){
   if(sec.prijs){
     const rows = [];
     rows.push(`<tr class="gh"><td colspan="4">Licentie en gebruikers</td></tr>`);
-    rows.push(`<tr><td>Kantoor-licentie ${esc(P.naam.replace('eBlinqx ',''))}<span class="rowsub">Incl. ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'}</span></td><td class="num">1</td><td class="num">${price(S.licentie)}</td><td class="num">${price(S.licentie)}</td></tr>`);
+    rows.push(`<tr><td>Kantoor-licentie ${esc(P.naam.replace('eBlinqx ',''))}<span class="rowsub">Incl. ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'}</span></td><td class="num">1</td><td class="num">${price(EL())}</td><td class="num">${price(EL())}</td></tr>`);
     ['adviseur','standaard','crm'].forEach(k=>{ if(!r.cnt[k]) return;
       rows.push(`<tr><td>${TYPES[k].label}<span class="rowsub">${TYPES[k].sub}</span></td><td class="num">${r.cnt[k]}</td><td class="num">${price(T[k])}</td><td class="num">${T[k]===null?ASK:eur(r.cnt[k]*T[k])}</td></tr>`); });
     rows.push(`<tr class="subtotal"><td colspan="3">Subtotaal licentie en ${r.n} gebruikers</td><td class="num">${eur(r.sub)}${r.subAsk?' +':''}</td></tr>`);
@@ -1184,11 +1200,11 @@ function renderDoc(){
     }
     h += `<section class="pad alt pagebreak"><div class="eyebrow">Jullie prijs · ${esc(P.naam)}</div>
       <h2>Prijsopbouw per maand</h2>
-      <p class="muted">${tariefJaar()?`Tarieven ${tariefJaar()}, op`:'Op'} basis van ${r.n} gebruikers: ${r.lic.length} in de kantoor-licentie${['adviseur','standaard','crm'].filter(k=>r.cnt[k]).map(k=>`, ${r.cnt[k]} ${TYPES[k].label.replace(/^(Adviseur|Standaard)/,m=>m.toLowerCase())}${r.cnt[k]==1?'':'s'}`).join('')}. Bedragen per maand, excl. btw.</p>
+      <p class="muted">${LT().pm?`Contractduur ${LT().label}: tarieven voor licentie en gebruikers ${ltPct(LT().pm)} ten opzichte van het standaardtarief (3 jaar)${LT().een?`, eenmalige kosten ${ltPct(LT().een)}`:''}. `:''}${tariefJaar()?`Tarieven ${tariefJaar()}, op`:'Op'} basis van ${r.n} gebruikers: ${r.lic.length} in de kantoor-licentie${['adviseur','standaard','crm'].filter(k=>r.cnt[k]).map(k=>`, ${r.cnt[k]} ${TYPES[k].label.replace(/^(Adviseur|Standaard)/,m=>m.toLowerCase())}${r.cnt[k]==1?'':'s'}`).join('')}. Bedragen per maand, excl. btw.</p>
       <table style="margin-top:16px"><thead><tr><th>Onderdeel</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Per maand</th></tr></thead><tbody>${rows.join('')}</tbody></table>
       <div class="total"><div><div class="lab">Totaal per maand</div><div class="sub">${r.credit.length?'Plus '+esc(names(r.credit.map(a=>a.naam.split(' · ')[0])))+' op basis van gebruik · ':''}${r.ask?'Onderdelen op aanvraag niet meegeteld · ':''}excl. btw</div></div><div class="amt">${eur(r.total)}</div></div>
       ${r.een.length?`<h3 style="margin:26px 0 6px">Eenmalige investering</h3>
-      <table><thead><tr><th>Onderdeel</th><th class="num">Prijs</th><th class="num">Jullie betalen</th></tr></thead><tbody>${r.een.map(e=>`<tr><td>${esc(e.naam)}${e.sub?`<span class="rowsub">${esc(e.sub)}</span>`:''}</td><td class="num">${e.gratis?`<span class="strike">${eur(e.bedrag)}</span>`:price(e.bedrag)}</td><td class="num">${e.gratis?'<b>Kosteloos</b>':price(e.bedrag)}</td></tr>`).join('')}</tbody></table>
+      <table><thead><tr><th>Onderdeel</th><th class="num">Prijs</th><th class="num">Jullie betalen</th></tr></thead><tbody>${r.een.map(e=>`<tr><td>${esc(e.naam)}${e.sub?`<span class="rowsub">${esc(e.sub)}</span>`:''}</td><td class="num">${e.gratis?`<span class="strike">${eur(e._b)}</span>`:price(e._b)}</td><td class="num">${e.gratis?'<b>Kosteloos</b>':price(e._b)}</td></tr>`).join('')}</tbody></table>
       <div class="total"><div><div class="lab">Totaal eenmalig</div><div class="sub">${r.eenPay<r.eenLijst?`In plaats van ${eur(r.eenLijst)} · `:''}excl. btw · extra uren op nacalculatie à € 140,00 per uur</div></div><div class="amt">${eur(r.eenPay)}</div></div>`:''}
       ${r.save>0?`<div class="saving" style="margin-top:18px"><h4>Jullie voordeel op de add-ons</h4><dl>
         <dt>Add-ons tegen lijstprijs</dt><dd>${eur(r.aoList)} p.m.</dd>
@@ -1324,7 +1340,7 @@ function renderDoc(){
       <h2>Alle ${r.n} gebruikers en hun rol</h2>
       <p class="muted intro">Dit overzicht vormt de basis voor de prijsopbouw. Wijzigt er iets in de bezetting of de rolindeling, geef het door${S.am.naam?' aan '+esc(S.am.naam):''}, dan passen we de aantallen aan.</p>
       <table style="margin-top:16px"><thead><tr>${ANON()?'<th colspan="3">Functie en licentie</th>':'<th style="width:36px">#</th><th>Naam</th><th>Rol in eBlinqx</th>'}<th class="num">Per maand</th></tr></thead><tbody>
-      <tr><td></td><td colspan="2"><b>Kantoor-licentie</b><span class="rowsub">Incl. ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'}</span></td><td class="num">${price(S.licentie)}</td></tr>
+      <tr><td></td><td colspan="2"><b>Kantoor-licentie</b><span class="rowsub">Incl. ${S.licIncl} adviseur-licentie${S.licIncl==1?'':'s'}</span></td><td class="num">${price(EL())}</td></tr>
       ${body}</tbody></table>
       <div class="total"><div><div class="lab">Totaal licentie en ${r.n} gebruikers</div><div class="sub">Exclusief add-ons · per maand, excl. btw</div></div><div class="amt">${eur(r.sub)}</div></div>
     </section>`;
@@ -1390,10 +1406,11 @@ ed.addEventListener('change', e=>{
     else if(t.tagName==='SELECT'){ set(t.dataset.p, t.value); refresh(true); }
     else if(t.dataset.t==='eur'){ t.value = fmtInput(parseEur(t.value)); refresh(true); }
     else if(t.type==='date' || t.dataset.t==='num'){
-      if(t.dataset.p==='klant.start' && /^\d{4}-\d{2}-\d{2}$/.test(t.value)){ const d=new Date(t.value+'T12:00:00'); d.setMonth(d.getMonth()+36); d.setDate(d.getDate()-1); S.klant.eind=d.toISOString().slice(0,10); }
+      if(t.dataset.p==='klant.start' && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) S.klant.eind=plusMnd(t.value, LT().mnd);
       refresh(true); }
     return;
   }
+  if(t.id==='duurSel'){ S.duur=t.value; if(/^\d{4}-\d{2}-\d{2}$/.test(S.klant.start)) S.klant.eind=plusMnd(S.klant.start, LT().mnd); refresh(true); return; }
   if(t.id==='tjSel'){ const tj=TARIEFJAREN[t.value]; if(tj){ S.licentie=tj.licentie; S.tarief={...S.tarief,...tj.tarief}; } refresh(true); return; }
   if(t.id==='teamSel'){ if(/^\d+$/.test(t.value)) Object.assign(S.am,TEAM[+t.value]); else Object.assign(S.am,{naam:'',functie:t.value==='x'?'Accountmanager':'',email:'',tel:''}); refresh(true); return; }
   if(t.dataset.mod){ S.modules[t.dataset.mod]=t.checked; refresh(true); return; }
