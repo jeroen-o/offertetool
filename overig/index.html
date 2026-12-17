@@ -669,8 +669,8 @@ const PAKKETTEN = {
   volm:{naam:'eBlinqx Verzekering Volmacht', kort:'volmachtprocessen gefaciliteerd vanuit één omgeving', kop:'Volmachtprocessen in één omgeving', dossiers:'op aanvraag',
     intro:'eBlinqx Verzekering Volmacht faciliteert de volmachtprocessen vanuit één omgeving, naast het reguliere beheer van polissen, mutaties en prolongatie. Premievergelijk Basis is inbegrepen.',
     cards:['verz','crm'], waarde2:['Volmacht en beheer samen','Volmachtprocessen, polisadministratie, mutaties en prolongatie in dezelfde omgeving en hetzelfde klantdossier.']},
-  crm:{naam:'eBlinqx CRM', kort:'één klantbeeld voor het hele kantoor', kop:'Eén klantbeeld voor het hele kantoor', dossiers:'op aanvraag',
-    intro:'eBlinqx CRM geeft het hele kantoor één klantbeeld: documentbeheer, workflows, taken en realtime rapportages, met HDN en geldverstrekkers ingebouwd. Beschikbaar in de varianten Start en Expert.',
+  crm:{naam:'Connect CRM', kort:'één klantbeeld voor het hele kantoor', kop:'Eén klantbeeld voor het hele kantoor', dossiers:'op aanvraag',
+    intro:'Connect CRM geeft het hele kantoor één klantbeeld: documentbeheer, workflows, taken en realtime rapportages, met HDN en geldverstrekkers ingebouwd.',
     cards:['crm','portaal'], waarde2:['Eén klantbeeld','Mail, agenda, taken, documenten en workflows gekoppeld aan klant en dossier, voor het hele team.']}
 };
 const PCARDS = {
@@ -1172,9 +1172,9 @@ function renderDoc(){
   /* crm */
   if(sec.crmblok!==false){
     const kaarten=[['Eén klantbeeld','Alle contactmomenten, polissen, dossiers en documenten van een relatie op één scherm — voor iedereen op kantoor hetzelfde beeld.'],['Samenwerken met de klant','Deel stukken en vraag gegevens op vanuit het dossier. Akkoord met een vinkje zit in de propositie; de digitale handtekening is een add-on.'],['Werkstromen en taken','Leg je kantoorproces vast in stappen met signalering wanneer iets blijft liggen.'],['Documentbeheer','Automatische archivering en herkenning van inkomende post, gekoppeld aan het juiste dossier.'],['Verbonden met de keten','HDN, brondata en geldverstrekkers zijn ingebouwd — geen los koppelvlak per partij.'],['Rapportage en sturing','Realtime inzicht in productie, conversie en werkvoorraad, per adviseur en per vestiging.']];
-    h += `<section class="pad crm-wrap pagebreak"><div class="eyebrow">eBlinqx CRM</div>
+    h += `<section class="pad crm-wrap pagebreak"><div class="eyebrow">Connect CRM</div>
       <h2 class="big">Het CRM waarin je moeiteloos samenwerkt.</h2>
-      <p class="intro">eBlinqx CRM is het alles-in-één CRM voor kantoren die hun hele klantrelatie in één systeem willen voeren: één klantbeeld met dossiers, communicatie, taken en documenten en de klant en ketenpartners eraan verbonden. Beschikbaar in de varianten Start en Expert. eBlinqx CRM komt voort uit Finly en is de CRM-laag boven onder meer ANVA. eBlinqx Connect is iets anders — de applicatie waarop de proposities draaien, voorheen Faster Forward Elements.</p>
+      <p class="intro">Connect CRM is het alles-in-één CRM voor kantoren die hun hele klantrelatie in één systeem willen voeren: één klantbeeld met dossiers, communicatie, taken en documenten en de klant en ketenpartners eraan verbonden.</p>
       <div class="crmgrid">${kaarten.map(k=>`<div><h3>${k[0]}</h3><p>${k[1]}</p></div>`).join('')}</div>
     </section>`;
   }
