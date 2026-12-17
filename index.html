@@ -732,7 +732,7 @@ const ADDON_CATALOG = [
 ];
 
 /* Tegoedmodel (voorstel): één verbruikstegoed plus vaste modules */
-const TEGOED_OMS = 'Eén tegoed per maand voor al het verbruik: brondata ophalen (Ockto), PEP- en sanctiechecks, AI-acties zoals Quinn Mail, AI-Schade, extra premievergelijkingen en Hypotheek Advies Coach. Meerverbruik wordt achteraf per maand afgerekend tegen dezelfde prijzen.';
+const TEGOED_OMS = 'Eén tegoed per maand voor al het verbruik: brondata ophalen (Ockto), PEP- en sanctiechecks, AI-acties zoals Quinn Mail, AI-Schade, extra premievergelijkingen, Hypotheek Advies Coach en extra opslag. Meerverbruik wordt achteraf per maand afgerekend tegen dezelfde prijzen.';
 const TEGOED_CATALOG = [
   {key:'tegoed', naam:'Verbruikstegoed S', sub:'€ 50,00 tegoed per maand · klein kantoor', lijst:50, actie:null, eenheid:'pm', icon:'calculate', on:false, oms:TEGOED_OMS},
   {key:'tegoed', naam:'Verbruikstegoed M', sub:'€ 157,50 tegoed per maand (5% extra) · gemiddeld kantoor', lijst:150, actie:null, eenheid:'pm', icon:'calculate', on:true, oms:TEGOED_OMS},
@@ -746,10 +746,8 @@ const TEGOED_CATALOG = [
     oms:'Premievergelijker op de eigen website.'},
   {key:'aischade', naam:'AI-Schade platform', sub:'Vaste module · schades gaan van het tegoed', lijst:250, actie:null, eenheid:'pm', icon:'insurance', on:false,
     oms:'Toegang tot het AI-Schade platform; de verwerkte schades worden van het tegoed afgeschreven.'},
-  {key:'opslag', naam:'Extra opslag 100 GB', sub:'Vaste module · boven de 100 GB in het pakket', lijst:50, actie:null, eenheid:'pm', icon:'upload', on:false,
-    oms:'Extra dataopslag per 100 GB boven de initiële limiet van 100 GB.'}
 ];
-const TEGOED_PRIJZEN = [['Brondata ophalen (Ockto)','per persoon',1.75],['PEP- en sanctiecheck','per persoon',2],['Hypotheek Advies Coach','per dossier met aanvraag',50],['AI-acties (o.a. Quinn Mail)','per AI-credit','€ 0,075'],['AI-Schade','per schade',0.77],['Extra premievergelijking','per vergelijking',1.70]];
+const TEGOED_PRIJZEN = [['Brondata ophalen (Ockto)','per persoon',1.75],['PEP- en sanctiecheck','per persoon',2],['Hypotheek Advies Coach','per dossier met aanvraag',50],['AI-acties (o.a. Quinn Mail)','per AI-credit','€ 0,075'],['AI-Schade','per schade',0.77],['Extra premievergelijking','per vergelijking',1.70],['Extra opslag','per 100 GB boven 100 GB per gebruiker',50]];
 function setAoModel(m){
   if((S.aoModel||'los')===m) return;
   const prev = S.addons;
