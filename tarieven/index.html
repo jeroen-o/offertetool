@@ -32,6 +32,7 @@ section .lead{margin:0 0 16px;color:var(--body);max-width:780px}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+td[data-l="Voor"],th.vr{text-align:right;width:1%;white-space:nowrap;padding-right:28px}
 td.num,th.num{text-align:right;white-space:nowrap}
 td.num{font-weight:700;color:var(--ink)}
 td b{white-space:nowrap}
@@ -68,6 +69,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
   table.r tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
   table.r td{display:block;border:0;padding:3px 10px}
   table.r td.num{text-align:left}
+  table.r td[data-l="Voor"]{text-align:left;width:auto;padding-right:10px}
   table.r td[data-l]:before{content:attr(data-l)": ";font-weight:400;color:var(--muted)}
   .bar .tool{border-left:0;padding-left:0}
   .bar{position:static}
@@ -152,7 +154,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
     <h2>eBlinqx V&amp;H Compleet</h2>
     <p class="lead">Het complete platform voor het allround advieskantoor dat zowel hypotheken als verzekeringen doet. In één systeem: CRM met volledige dossiervorming, hypotheekbemiddeling, polisadministratie, schadeafhandeling, workflows, vergelijken, klantportalen en proactief klantbeheer.</p>
     <div class="pk"><h3>eBlinqx V&amp;H Compleet <small>Hypotheek + verzekering</small></h3>
-      <table class="r"><thead><tr><th>Onderdeel</th><th>Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
+      <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie<span class="sub">Inclusief 2 adviseur-licenties</span></td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 690,00</td></tr>
         <tr><td>Adviseur-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 285,00</td></tr>
         <tr><td>Standaard-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 230,00</td></tr>
@@ -166,7 +168,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
 
     <div class="pk"><h3>eBlinqx Hypotheek Advies <small>Alleen het adviestraject</small></h3>
       <p class="wat">Voor de adviseur die adviseert en de aanvraag niet zelf bemiddelt. Geen standaard-licenties: alleen adviseurs en ondersteuning.</p>
-      <table class="r"><thead><tr><th>Onderdeel</th><th>Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
+      <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 165,00</td></tr>
         <tr><td>Adviseur-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 100,00</td></tr>
         <tr><td>CRM-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 58,00</td></tr>
@@ -174,7 +176,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
 
     <div class="pk"><h3>eBlinqx Hypotheek Advies + Bemiddeling Start <small>Voor kleine kantoren</small></h3>
       <p class="wat">Advies én bemiddeling voor het kleine kantoor. De kantoor-licentie dekt de eerste adviseur. De tweede adviseur heeft een lager tarief, en vanaf de derde geldt het tarief voor extra adviseurs.</p>
-      <table class="r"><thead><tr><th>Onderdeel</th><th>Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
+      <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 165,00</td></tr>
         <tr><td>2e adviseur-licentie</td><td data-l="Voor"><span class="who">1 gebruiker</span></td><td class="num" data-l="Tarief">€ 100,00</td></tr>
         <tr><td>Extra adviseur-licentie<span class="sub">Vanaf de derde adviseur</span></td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 150,00</td></tr>
@@ -184,7 +186,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
 
     <div class="pk"><h3>eBlinqx Hypotheek Advies &amp; Bemiddeling <small>Advies en aanvraag</small></h3>
       <p class="wat">Het volledige advies- en bemiddelingstraject: van inventarisatie en advies tot de aanvraag bij de geldverstrekker en het opvolgen van aanvraagberichten. Voor kantoren met adviseurs en een binnendienst.</p>
-      <table class="r"><thead><tr><th>Onderdeel</th><th>Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
+      <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 275,00</td></tr>
         <tr><td>Adviseur-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 210,00</td></tr>
         <tr><td>Standaard-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 145,00</td></tr>
@@ -193,7 +195,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
 
     <div class="pk"><h3>eBlinqx Hypotheek Compleet <small>Het hele hypotheekproces</small></h3>
       <p class="wat">Het complete hypotheekproces in één systeem: oriëntatie, inventarisatie, advies, bemiddeling en actief beheer en nazorg. Voor kantoren die de klant ook na het passeren actief blijven begeleiden.</p>
-      <table class="r"><thead><tr><th>Onderdeel</th><th>Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
+      <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 410,00</td></tr>
         <tr><td>Adviseur-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 230,00</td></tr>
         <tr><td>Standaard-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 145,00</td></tr>
@@ -206,7 +208,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
     <p class="lead">Het verzekeringsproces vanuit één systeem: van lead en advies tot polisadministratie, mutaties, schadeafhandeling en nazorg. Ook voor zelfincasserende kantoren.</p>
     <div class="pk"><h3>eBlinqx Verzekering Provinciaal <small>Voor het provinciale verzekeringskantoor</small></h3>
       <p class="wat">Voor kantoren die schadeverzekeringen bemiddelen en beheren. Medewerkers werken met een standaard-licentie; ondersteuning met een CRM-licentie.</p>
-      <table class="r"><thead><tr><th>Onderdeel</th><th>Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
+      <table class="r"><thead><tr><th>Onderdeel</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
         <tr><td>Kantoor-licentie</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 460,00</td></tr>
         <tr><td>Standaard-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 230,00</td></tr>
         <tr><td>CRM-licentie</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 58,00</td></tr>
@@ -216,7 +218,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
   <section id="crm">
     <h2>eBlinqx CRM Volmacht</h2>
     <p class="lead">Alle klantgegevens in één dossier, de klantreis vanaf het eerste contact vastgelegd en één overzicht van alle communicatie. Deze producten worden per gebruiker afgerekend; er is geen kantoor-licentie.</p>
-    <table class="r"><thead><tr><th>Product</th><th>Wat is het</th><th>Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
+    <table class="r"><thead><tr><th>Product</th><th>Wat is het</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
       <tr><td><b>CRM Volmacht Start</b></td><td data-l="Wat">CRM voor volmachtkantoren, plug-and-play met de koppelingen, ongeacht de back-office. De instapvariant.</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 55,00</td></tr>
       <tr><td><b>CRM Volmacht Expert</b></td><td data-l="Wat">De uitgebreidere variant van CRM Volmacht, voor kantoren die meer uit het CRM willen halen.</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 83,00</td></tr>
       <tr><td><b>CRM Volmacht Enterprise</b></td><td data-l="Wat">Maatwerk voor grote volmachtorganisaties.</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">op maat</td></tr>
@@ -229,7 +231,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
   <section id="addons">
     <h2>eBlinqx Add-ons</h2>
     <p class="lead">Uitbreidingen die je naast je pakket afneemt.</p>
-    <table class="r"><thead><tr><th>Product</th><th>Wat is het</th><th>Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
+    <table class="r"><thead><tr><th>Product</th><th>Wat is het</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
       <tr><td><b>Risicomanagement</b></td><td data-l="Wat">Het volledige risicoadviesproces voor zakelijke klanten in een vaste structuur, met automatisch gegenereerde risicorapporten. Optioneel met AI voor de verslaglegging.</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 53,00</td></tr>
       <tr><td><b>Slimme Formulieren Pro</b></td><td data-l="Wat">Toolbox om digitale formulieren te bouwen en te versturen, zoals schademeldingen, aanvraagformulieren, zorgplicht en enquêtes. Volledig in je eigen huisstijl.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 62,00</td></tr>
       <tr><td><b>Website tools Pro</b></td><td data-l="Wat">Tools op de website van het kantoor waarmee bezoekers zelf aan de slag gaan en leads binnenkomen.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 75,00</td></tr>
