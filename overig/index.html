@@ -649,6 +649,12 @@ const TYPES = {
 const FUNCTIES = ['Franchisenemer','Hypotheekadviseur','Klantadviseur bankzaken','Persoonlijk adviseur'];
 const GROUPS = ['Adviseurs','Binnendienst','Management','Overig'];
 
+const TARIEFJAREN = {
+  '2026':{licentie:660, tarief:{adviseur:275, standaard:220, crm:55}},
+  '2027':{licentie:690, tarief:{adviseur:285, standaard:230, crm:58}}
+};
+const TJ_DEFAULT = '2027';
+const tariefJaar = () => Object.keys(TARIEFJAREN).find(j=>{ const t=TARIEFJAREN[j]; return S.licentie===t.licentie && ['adviseur','standaard','crm'].every(k=>S.tarief[k]===t.tarief[k]); }) || null;
 const PAKKETTEN = {
   vhc:{naam:'eBlinqx V&H Compleet', kort:'hypotheek én verzekeren in één platform, voor adviseurs en binnendienst', kop:'De hele advies­praktijk op één fundament.', dossiers:'1.000',
     intro:'Hypotheek, verzekering, volmacht en CRM in één systeem. De propositie met de breedste inhoud: één klantdossier, één administratie, één contract. Adviespakket, CRM, klantportaal en signalen zitten in dezelfde omgeving, in hetzelfde klantdossier, voor adviseurs én binnendienst. Mail van klanten wordt met AI automatisch gekoppeld aan het juiste dossier en product, en met Quinn Mail staat er direct een conceptantwoord klaar.',
@@ -742,8 +748,8 @@ function blank(){
   return {
     klant:{kantoor:'', kvk:'', plaats:'', tav:'', tavFunctie:'', datum:t, start:OVERIG?`${y}-01-01`:'2028-01-01', eind:OVERIG?`${y+2}-12-31`:'2030-12-31', geldig:plusDays(t,30), bestaand:true, huidig:'', lead:'', foto:'', adres:'', logo:'', logoBg:'wit'},
     am:{naam:'', functie:'Accountmanager', email:'', tel:''},
-    pakket:'vhc', licentie:660, licIncl:2,
-    tarief:{adviseur:275, standaard:220, crm:55},
+    pakket:'vhc', licentie:TARIEFJAREN[TJ_DEFAULT].licentie, licIncl:2,
+    tarief:{...TARIEFJAREN[TJ_DEFAULT].tarief},
     medewerkers:[],
     invoer:'namen', aantallen:[],
     addons:ADDON_CATALOG.map(a=>({...clone(a), ...(OVERIG&&KYC_STANDAARD[a.key]||{}), id:uid()})),
@@ -889,6 +895,7 @@ function renderEditor(){
 
   const s2 = `
     ${fld('Pakket','pakket',{type:'select',options:Object.entries(PAKKETTEN).map(([k,p])=>[k,p.naam])})}
+    <label class="f"><span>Tarieven</span><select id="tjSel">${Object.keys(TARIEFJAREN).map(j=>`<option value="${j}"${tariefJaar()===j?' selected':''}>Tarieven ${j}</option>`).join('')}${tariefJaar()?'':'<option value="" selected>Eigen tarieven (handmatig aangepast)</option>'}</select></label>
     <div class="row2">${fld('Kantoor-licentie p.m.','licentie',{type:'eur'})}${fld('Gebruikers in licentie','licIncl',{type:'number'})}</div>
     <div class="row3">${fld('Adviseur p.m.','tarief.adviseur',{type:'eur'})}${fld('Standaard p.m.','tarief.standaard',{type:'eur'})}${fld('CRM p.m.','tarief.crm',{type:'eur'})}</div>
     <p class="help">Leeg laten = “op aanvraag” in de offerte. Dossierbundel volgens brochure: ${P.dossiers} dossiers per gebruiker (fair use).</p>`;
@@ -1160,7 +1167,7 @@ function renderDoc(){
     }
     h += `<section class="pad alt pagebreak"><div class="eyebrow">Jullie prijs · ${esc(P.naam)}</div>
       <h2>Prijsopbouw per maand</h2>
-      <p class="muted">Op basis van ${r.n} gebruikers: ${r.lic.length} in de kantoor-licentie${['adviseur','standaard','crm'].filter(k=>r.cnt[k]).map(k=>`, ${r.cnt[k]} ${TYPES[k].label.replace(/^(Adviseur|Standaard)/,m=>m.toLowerCase())}${r.cnt[k]==1?'':'s'}`).join('')}. Bedragen per maand, excl. btw.</p>
+      <p class="muted">${tariefJaar()?`Tarieven ${tariefJaar()}, op`:'Op'} basis van ${r.n} gebruikers: ${r.lic.length} in de kantoor-licentie${['adviseur','standaard','crm'].filter(k=>r.cnt[k]).map(k=>`, ${r.cnt[k]} ${TYPES[k].label.replace(/^(Adviseur|Standaard)/,m=>m.toLowerCase())}${r.cnt[k]==1?'':'s'}`).join('')}. Bedragen per maand, excl. btw.</p>
       <table style="margin-top:16px"><thead><tr><th>Onderdeel</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Per maand</th></tr></thead><tbody>${rows.join('')}</tbody></table>
       <div class="total"><div><div class="lab">Totaal per maand</div><div class="sub">${r.credit.length?'Plus '+esc(names(r.credit.map(a=>a.naam.split(' · ')[0])))+' op basis van gebruik · ':''}${r.ask?'Onderdelen op aanvraag niet meegeteld · ':''}excl. btw</div></div><div class="amt">${eur(r.total)}</div></div>
       ${r.save>0?`<div class="saving" style="margin-top:18px"><h4>Jullie voordeel op de add-ons</h4><dl>
@@ -1357,6 +1364,7 @@ ed.addEventListener('change', e=>{
     else if(t.type==='date' || t.dataset.t==='num'){ refresh(true); }
     return;
   }
+  if(t.id==='tjSel'){ const tj=TARIEFJAREN[t.value]; if(tj){ S.licentie=tj.licentie; S.tarief={...S.tarief,...tj.tarief}; } refresh(true); return; }
   if(t.id==='teamSel'){ if(/^\d+$/.test(t.value)) Object.assign(S.am,TEAM[+t.value]); else Object.assign(S.am,{naam:'',functie:t.value==='x'?'Accountmanager':'',email:'',tel:''}); refresh(true); return; }
   if(t.dataset.mod){ S.modules[t.dataset.mod]=t.checked; refresh(true); return; }
   if(t.dataset.mode){ if(t.dataset.mode==='aantal' && !ANON()){ S.aantallen=toAantallen(); S.invoer='aantal'; }
