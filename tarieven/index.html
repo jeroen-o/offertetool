@@ -62,6 +62,19 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
 @media print{.scroll{overflow:visible;border:0}table.cmp{min-width:0;font-size:9.5px}table.cmp th,table.cmp td{padding:5px 6px}table.cmp tbody th{min-width:0}
   table.cmp thead th,table.cmp td:last-child,table.cmp tbody th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #verschil{break-before:page}.fit{grid-template-columns:repeat(3,1fr);gap:8px}.fit p{font-size:10.5px}.fit>div{break-inside:avoid}}
+.dtabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:20px 0 12px}
+.dtabs span{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:6px}
+.dtabs button{font:600 14px/1 inherit;font-family:inherit;padding:10px 18px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;border-radius:999px}
+.dtabs button:hover{border-color:var(--k)}
+.dtabs button.on{background:var(--k);color:var(--y);border-color:var(--k)}
+table.dt td{font-weight:700;color:var(--ink)}
+table.dt td .sub{display:block;font-weight:400;color:var(--muted);font-size:12px}
+table.dt td .sub span{font-weight:400}
+table.dt td:last-child{background:none}
+table.dt thead th:last-child{background:var(--k);color:#fff}
+#duur table.r tr.act td{background:var(--ys)}
+.dnote{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+@media print{.dtabs button{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media (max-width:680px){
   .hero{padding:26px 20px 46px}.hero h1{font-size:26px}
   section{padding:20px 16px}.note{padding:16px}
@@ -154,12 +167,27 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
 
   <section id="duur">
     <h2>Tarieven &amp; Contractduur</h2>
-    <p class="lead">De tarieven op deze pagina gelden bij een contract van 3 jaar. Kies je een kortere of langere looptijd, dan verandert het tarief voor de kantoor-licentie en de gebruikers en de eenmalige kosten. Add-ons blijven gelijk.</p>
+    <p class="lead">De tarieven op deze pagina gelden standaard bij een contract van 3 jaar. Kies hieronder de contractduur om de tarieven te zien. Kies je een kortere of langere looptijd, dan verandert het tarief voor de kantoor-licentie en de gebruikers en de eenmalige kosten. Add-ons blijven gelijk.</p>
     <table class="r"><thead><tr><th>Looptijd</th><th class="num">Licentie en gebruikers</th><th class="num">Eenmalige kosten</th></tr></thead><tbody>
       <tr><td><b>1 jaar</b></td><td class="num" data-l="Licentie en gebruikers">+20%</td><td class="num" data-l="Eenmalig">+20%</td></tr>
       <tr><td><b>3 jaar</b><span class="sub">Standaard</span></td><td class="num" data-l="Licentie en gebruikers">standaardtarief</td><td class="num" data-l="Eenmalig">standaardtarief</td></tr>
       <tr><td><b>5 jaar</b></td><td class="num" data-l="Licentie en gebruikers">−10%</td><td class="num" data-l="Eenmalig">−50%</td></tr>
     </tbody></table>
+    <div class="dtabs" role="tablist" aria-label="Contractduur"><span>Contractduur</span>
+      <button type="button" role="tab" data-duur="1">1 jaar</button><button type="button" role="tab" data-duur="3" class="on" aria-selected="true">3 jaar</button><button type="button" role="tab" data-duur="5">5 jaar</button>
+    </div>
+    <div class="scroll"><table class="cmp dt">
+      <thead><tr><th>Pakket · per maand</th><th>Kantoor-licentie</th><th>Adviseur-licentie</th><th>Standaard-licentie</th><th>CRM-licentie</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">eBlinqx V&amp;H Compleet</th><td data-p="690"></td><td data-p="285"></td><td data-p="230"></td><td data-p="58"></td></tr>
+        <tr><th scope="row">Hypotheek Advies</th><td data-p="165"></td><td data-p="100"></td><td>–</td><td data-p="58"></td></tr>
+        <tr><th scope="row">Hypotheek Advies + Bemiddeling Start</th><td data-p="165"></td><td><span data-p="100"></span><span class="sub">2e adviseur · daarna <span data-p="150"></span></span></td><td data-p="100"></td><td data-p="58"></td></tr>
+        <tr><th scope="row">Hypotheek Advies &amp; Bemiddeling</th><td data-p="275"></td><td data-p="210"></td><td data-p="145"></td><td data-p="58"></td></tr>
+        <tr><th scope="row">Hypotheek Compleet</th><td data-p="410"></td><td data-p="230"></td><td data-p="145"></td><td data-p="58"></td></tr>
+        <tr><th scope="row">Verzekering Provinciaal</th><td data-p="460"></td><td>–</td><td data-p="230"></td><td data-p="58"></td></tr>
+      </tbody>
+    </table></div>
+    <p class="dnote" id="dnote"></p>
   </section>
 
   <section id="vhc">
@@ -322,6 +350,25 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
   <footer>Bron: Blinqx Verzekering &amp; Hypotheek, producten- en tarievenupdate 2027 en productbrochures editie 2026.</footer>
 </div>
 <script>
+
+const DUUR={'1':{pm:20,een:20},'3':{pm:0,een:0},'5':{pm:-10,een:-50}};
+const fmt=v=>'€ '+v.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const parse=t=>parseFloat(t.replace(/[^0-9,]/g,'').replace(',','.'));
+document.querySelectorAll('#vhc td.num,#hyp td.num,#verz td.num').forEach(td=>{const v=parse(td.textContent);if(!isNaN(v)){td.dataset.b=v;td.dataset.k='pm';}});
+document.querySelectorAll('#overig tr').forEach(tr=>{const b=tr.querySelector('td b');const td=tr.querySelector('td.num');if(b&&td&&/^(Implementatie|Training|Inrichting)/.test(b.textContent)){td.dataset.b=parse(td.textContent);td.dataset.k='een';}});
+document.querySelectorAll('table.dt [data-p]').forEach(el=>{el.dataset.b=el.dataset.p;el.dataset.k='pm';});
+function setDuur(d){
+  const c=DUUR[d];
+  document.querySelectorAll('[data-k]').forEach(el=>{const v=Math.round(parseFloat(el.dataset.b)*(1+c[el.dataset.k]/100)*100)/100;
+    if(el.matches('table.dt td[data-p]')||el.matches('table.dt span[data-p]')) el.textContent=fmt(v); else el.textContent=fmt(v);});
+  document.querySelectorAll('.dtabs button').forEach(b=>{const on=b.dataset.duur===d;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  document.querySelectorAll('#duur table.r tbody tr').forEach((tr,i)=>tr.classList.toggle('act',['1','3','5'][i]===d));
+  const lbl=d==='3'?'Tarief 2027':'Tarief 2027 · '+d+' jaar';
+  document.querySelectorAll('#vhc th.num,#hyp th.num,#verz th.num').forEach(th=>th.textContent=lbl);
+  document.getElementById('dnote').textContent= d==='3' ? 'Standaardtarieven bij een contract van 3 jaar. Bedragen per maand, excl. btw.' : 'Bij '+d+' jaar: licentie en gebruikers '+(c.pm>0?'+':'−')+Math.abs(c.pm)+'%, eenmalige kosten '+(c.een>0?'+':'−')+Math.abs(c.een)+'%. De tarieven op de hele pagina zijn aangepast. Bedragen per maand, excl. btw.';
+}
+document.querySelectorAll('.dtabs button').forEach(b=>b.addEventListener('click',()=>setDuur(b.dataset.duur)));
+setDuur('3');
 document.getElementById('bPrint').addEventListener('click',()=>{
   if(window.self!==window.top){ window.open(location.href.split('#')[0]+'#print','_blank'); }
   else window.print();
