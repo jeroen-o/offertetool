@@ -41,6 +41,25 @@ tr:last-child td{border-bottom:0}
 .note{background:var(--paper);margin-top:18px;padding:18px 30px;border-left:4px solid var(--k);font-size:13px}
 .note p{margin:0 0 6px}
 footer{color:var(--muted);font-size:12px;margin-top:20px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line)}
+table.cmp{min-width:820px;font-size:13px}
+table.cmp th,table.cmp td{padding:9px 10px;text-align:center;border-right:1px solid var(--line)}
+table.cmp thead th{background:var(--k);color:#fff;letter-spacing:.02em;text-transform:none;font-size:12.5px;vertical-align:bottom}
+table.cmp thead th:last-child{background:var(--y);color:var(--k)}
+table.cmp tbody th{text-align:left;color:var(--ink);font-weight:600;font-size:13px;letter-spacing:0;text-transform:none;min-width:200px;background:#F6F8FA}
+table.cmp tbody th .sub{display:block;font-weight:400;color:var(--muted);font-size:12px}
+table.cmp td:last-child{background:var(--ys)}
+table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
+.y{color:#0F7B52;font-weight:800;font-size:15px}.n{color:#B8BEC8}
+.fit{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.fit>div{border:1px solid var(--line);border-top:3px solid var(--k);padding:12px 14px}
+.fit>div:last-child{border-top-color:var(--y)}
+.fit p{margin:4px 0 0;font-size:13px}
+@media (max-width:860px){.fit{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.fit{grid-template-columns:1fr}}
+@media print{.scroll{overflow:visible;border:0}table.cmp{min-width:0;font-size:9.5px}table.cmp th,table.cmp td{padding:5px 6px}table.cmp tbody th{min-width:0}
+  table.cmp thead th,table.cmp td:last-child,table.cmp tbody th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #verschil{break-before:page}.fit{grid-template-columns:repeat(3,1fr);gap:8px}.fit p{font-size:10.5px}.fit>div{break-inside:avoid}}
 @media (max-width:680px){
   .hero{padding:26px 20px 46px}.hero h1{font-size:26px}
   section{padding:20px 16px}.note{padding:16px}
@@ -81,7 +100,7 @@ footer{color:var(--muted);font-size:12px;margin-top:20px}
   </div>
 
   <nav class="toc">
-    <a href="#vhc">V&amp;H Compleet</a><a href="#hyp">Hypotheek</a><a href="#verz">Verzekering</a><a href="#crm">CRM</a><a href="#addons">Add-ons</a><a href="#rollen">Licenties uitgelegd</a>
+    <a href="#vhc">V&amp;H Compleet</a><a href="#hyp">Hypotheek</a><a href="#verz">Verzekering</a><a href="#crm">CRM</a><a href="#addons">Add-ons</a><a href="#rollen">Licenties uitgelegd</a><a href="#verschil">Verschillen per pakket</a>
   </nav>
 
   <section id="rollen">
@@ -96,6 +115,37 @@ footer{color:var(--muted);font-size:12px;margin-top:20px}
         <tr><td><b>CRM-licentie</b></td><td data-l="Voor wie"><span class="who">Per ondersteunende medewerker</span></td><td data-l="Wat">Voor bijvoorbeeld office manager, secretariaat of receptie: mail, agenda, dossiers en contactgegevens in het CRM. Dossiers alleen inzien.</td></tr>
       </tbody>
     </table>
+  </section>
+
+  <section id="verschil">
+    <h2>Verschillen per pakket</h2>
+    <p class="lead">De vier hypotheekpakketten bouwen op elkaar voort; V&amp;H Compleet bevat daarnaast verzekering en volmacht. Je kiest één pakket per kantoor; alle gebruikers werken in dezelfde variant. Doorgroeien naar een groter pakket kan binnen hetzelfde contract, zonder nieuwe implementatie.</p>
+    <div class="scroll"><table class="cmp">
+      <thead><tr><th></th><th>Hypotheek Advies</th><th>Hypotheek A+B Start</th><th>Hypotheek A&amp;B</th><th>Hypotheek Compleet</th><th>Verzekering Provinciaal</th><th>V&amp;H Compleet</th></tr></thead>
+      <tbody>
+<tr><th scope="row">Kantoor-licentie 2027</th><td>€ 165,00</td><td>€ 165,00</td><td>€ 275,00</td><td>€ 410,00</td><td>€ 460,00</td><td>€ 690,00</td></tr>
+<tr><th scope="row">Gebruikerstypen</th><td>Adviseur, CRM</td><td>Adviseur, Standaard, CRM</td><td>Adviseur, Standaard, CRM</td><td>Adviseur, Standaard, CRM</td><td>Standaard, CRM</td><td>Adviseur, Standaard, CRM</td></tr>
+<tr><th scope="row">Oriëntatie en adviespakket<span class="sub">Haalbaarheid, inventarisatie, realtime toetsen, adviesrapport</span></th><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="n">–</span></td><td><span class="y">✓</span></td></tr>
+<tr><th scope="row">Renteaanbod en aanvraag via HDN</th><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="n">–</span></td><td><span class="y">✓</span></td></tr>
+<tr><th scope="row">Bemiddelstraat met binnendienst<span class="sub">Workflow van renteaanbod tot akte, met standaard-licenties</span></th><td><span class="n">–</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="n">–</span></td><td><span class="y">✓</span></td></tr>
+<tr><th scope="row">eBlinqx CRM</th><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+<tr><th scope="row">eBlinqx Klantportaal</th><td><span class="y">✓</span></td><td>Zonder eigen huisstijl</td><td>Eigen huisstijl</td><td>Eigen huisstijl</td><td><span class="y">✓</span></td><td>Eigen huisstijl en domein</td></tr>
+<tr><th scope="row">eBlinqx Signalen<span class="sub">Dagelijks besparings-, verhuis- en verduurzamingskansen</span></th><td>Add-on</td><td>Add-on</td><td>Add-on</td><td>Inbegrepen, 2 gebruikers</td><td>Add-on</td><td>Inbegrepen, 2 gebruikers</td></tr>
+<tr><th scope="row">Polisadministratie schade<span class="sub">Particulier en zakelijk: mutaties, prolongatie, incasso, schade</span></th><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+<tr><th scope="row">Volmacht<span class="sub">Acceptatie, polisbeheer, rekening-courant</span></th><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="y">✓</span></td></tr>
+<tr><th scope="row">Premievergelijk Basis<span class="sub">15 productvergelijkingen inbegrepen</span></th><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="n">–</span></td><td><span class="y">✓</span></td><td><span class="y">✓</span></td></tr>
+<tr><th scope="row">Fair use dossiers per gebruiker</th><td>500</td><td>500</td><td>500</td><td>500</td><td>1.000</td><td>1.000</td></tr>
+<tr><th scope="row">Standaardtraining</th><td>op aanvraag</td><td>1 dagdeel</td><td>2 dagdelen</td><td>3 dagdelen</td><td>op aanvraag</td><td>3 dagdelen</td></tr>
+      </tbody>
+    </table></div>
+    <div class="fit">
+      <div><b>Hypotheek Advies</b><p>Je adviseert en vraagt aan via HDN, maar hebt geen binnendienst die de bemiddeling afhandelt. Alleen adviseurs en ondersteuning.</p></div>
+      <div><b>Hypotheek Advies + Bemiddeling Start</b><p>Instap voor het kleine kantoor dat advies én bemiddeling doet. Klantportaal zonder eigen huisstijl.</p></div>
+      <div><b>Hypotheek Advies &amp; Bemiddeling</b><p>Het volledige advies- en bemiddelingstraject met binnendienst, klantportaal in je eigen huisstijl.</p></div>
+      <div><b>Hypotheek Compleet</b><p>Alles van Advies &amp; Bemiddeling plus actief beheer: eBlinqx Signalen inbegrepen, zodat klanten na het passeren in beeld blijven.</p></div>
+      <div><b>Verzekering Provinciaal</b><p>Voor het schadekantoor: polisadministratie, prolongatie, incasso en schade, met Premievergelijk Basis. Geen hypotheekadvies.</p></div>
+      <div><b>V&amp;H Compleet</b><p>Hypotheek, verzekering, volmacht en CRM in één dossier. De breedste inhoud, de hoogste fair use en Signalen inbegrepen.</p></div>
+    </div>
   </section>
 
   <section id="vhc">
@@ -197,7 +247,7 @@ footer{color:var(--muted);font-size:12px;margin-top:20px}
     <p>Staat een product hier niet tussen? Dan is het tarief met 4,9% geïndexeerd, afgerond op hele euro’s.</p>
     <p>Vragen over je factuur: debiteuren@blinqx.tech.</p>
   </div>
-  <footer>Bron: Blinqx Verzekering &amp; Hypotheek, producten- en tarievenupdate 2027.</footer>
+  <footer>Bron: Blinqx Verzekering &amp; Hypotheek, producten- en tarievenupdate 2027 en productbrochures editie 2026.</footer>
 </div>
 <script>
 document.getElementById('bPrint').addEventListener('click',()=>{
