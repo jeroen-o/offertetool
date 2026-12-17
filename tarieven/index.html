@@ -167,7 +167,7 @@ table.dt thead th:last-child{background:var(--k);color:#fff}
 
   <section id="duur">
     <h2>Tarieven &amp; Contractduur</h2>
-    <p class="lead">De tarieven op deze pagina gelden standaard bij een contract van 3 jaar. Kies hieronder de contractduur om de tarieven te zien. Kies je een kortere of langere looptijd, dan verandert het tarief voor de kantoor-licentie en de gebruikers en de eenmalige kosten. Add-ons blijven gelijk.</p>
+    <p class="lead">De tarieven op deze pagina gelden standaard bij een contract van 3 jaar. Kies hieronder de contractduur; de tarieven op de hele pagina passen zich dan aan. Kies je een kortere of langere looptijd, dan verandert het tarief voor de kantoor-licentie en de gebruikers en de eenmalige kosten. Add-ons blijven gelijk.</p>
     <table class="r"><thead><tr><th>Looptijd</th><th class="num">Licentie en gebruikers</th><th class="num">Eenmalige kosten</th></tr></thead><tbody>
       <tr><td><b>1 jaar</b></td><td class="num" data-l="Licentie en gebruikers">+20%</td><td class="num" data-l="Eenmalig">+20%</td></tr>
       <tr><td><b>3 jaar</b><span class="sub">Standaard</span></td><td class="num" data-l="Licentie en gebruikers">standaardtarief</td><td class="num" data-l="Eenmalig">standaardtarief</td></tr>
@@ -176,18 +176,6 @@ table.dt thead th:last-child{background:var(--k);color:#fff}
     <div class="dtabs" role="tablist" aria-label="Contractduur"><span>Contractduur</span>
       <button type="button" role="tab" data-duur="1">1 jaar</button><button type="button" role="tab" data-duur="3" class="on" aria-selected="true">3 jaar</button><button type="button" role="tab" data-duur="5">5 jaar</button>
     </div>
-    <div class="scroll"><table class="cmp dt">
-      <thead><tr><th>Pakket · per maand</th><th>Kantoor-licentie</th><th>Adviseur-licentie</th><th>Standaard-licentie</th><th>CRM-licentie</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">eBlinqx V&amp;H Compleet</th><td data-p="690"></td><td data-p="285"></td><td data-p="230"></td><td data-p="58"></td></tr>
-        <tr><th scope="row">Hypotheek Advies</th><td data-p="165"></td><td data-p="100"></td><td>–</td><td data-p="58"></td></tr>
-        <tr><th scope="row">Hypotheek Advies + Bemiddeling Start</th><td data-p="165"></td><td><span data-p="100"></span><span class="sub">2e adviseur · daarna <span data-p="150"></span></span></td><td data-p="100"></td><td data-p="58"></td></tr>
-        <tr><th scope="row">Hypotheek Advies &amp; Bemiddeling</th><td data-p="275"></td><td data-p="210"></td><td data-p="145"></td><td data-p="58"></td></tr>
-        <tr><th scope="row">Hypotheek Compleet</th><td data-p="410"></td><td data-p="230"></td><td data-p="145"></td><td data-p="58"></td></tr>
-        <tr><th scope="row">Verzekering Provinciaal</th><td data-p="460"></td><td>–</td><td data-p="230"></td><td data-p="58"></td></tr>
-      </tbody>
-    </table></div>
-    <p class="dnote" id="dnote"></p>
   </section>
 
   <section id="vhc">
@@ -365,7 +353,7 @@ function setDuur(d){
   document.querySelectorAll('#duur table.r tbody tr').forEach((tr,i)=>tr.classList.toggle('act',['1','3','5'][i]===d));
   const lbl=d==='3'?'Tarief 2027':'Tarief 2027 · '+d+' jaar';
   document.querySelectorAll('#vhc th.num,#hyp th.num,#verz th.num').forEach(th=>th.textContent=lbl);
-  document.getElementById('dnote').textContent= d==='3' ? 'Standaardtarieven bij een contract van 3 jaar. Bedragen per maand, excl. btw.' : 'Bij '+d+' jaar: licentie en gebruikers '+(c.pm>0?'+':'−')+Math.abs(c.pm)+'%, eenmalige kosten '+(c.een>0?'+':'−')+Math.abs(c.een)+'%. De tarieven op de hele pagina zijn aangepast. Bedragen per maand, excl. btw.';
+  const dn=document.getElementById('dnote'); if(dn) dn.textContent= d==='3' ? 'Standaardtarieven bij een contract van 3 jaar. Bedragen per maand, excl. btw.' : 'Bij '+d+' jaar: licentie en gebruikers '+(c.pm>0?'+':'−')+Math.abs(c.pm)+'%, eenmalige kosten '+(c.een>0?'+':'−')+Math.abs(c.een)+'%. De tarieven op de hele pagina zijn aangepast. Bedragen per maand, excl. btw.';
 }
 document.querySelectorAll('.dtabs button').forEach(b=>b.addEventListener('click',()=>setDuur(b.dataset.duur)));
 setDuur('3');
