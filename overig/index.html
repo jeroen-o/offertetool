@@ -907,7 +907,7 @@ function renderEditor(){
     ${fld('KvK-nummer','klant.kvk',{ph:'8 cijfers'})}
     <div class="row2">${fld('Plaats','klant.plaats')}${fld('Datum offerte','klant.datum',{type:'date'})}</div>
     <div class="row2">${fld('Ter attentie van','klant.tav',{ph:'Namen contactpersonen'})}${fld('Functie','klant.tavFunctie',{ph:'Bijv. Directie'})}</div>
-    <label class="f"><span>Contractduur</span><select id="duurSel">${Object.entries(LOOPTIJDEN).map(([k,l])=>`<option value="${k}"${(S.duur||'3')===k?' selected':''}>${l.label}${l.pm||l.een?` (maandtarief ${ltPct(l.pm)}, eenmalig ${ltPct(l.een)})`:' (standaardtarieven)'}</option>`).join('')}</select></label>
+    <label class="f"><span>Tarieven &amp; Contractduur</span><select id="duurSel">${Object.entries(LOOPTIJDEN).map(([k,l])=>`<option value="${k}"${(S.duur||'3')===k?' selected':''}>${l.label}${l.pm||l.een?` (maandtarief ${ltPct(l.pm)}, eenmalig ${ltPct(l.een)})`:' (standaardtarieven)'}</option>`).join('')}</select></label>
     <div class="row3">${fld('Ingangsdatum','klant.start',{type:'date'})}${fld('Einddatum','klant.eind',{type:'date'})}${fld('Geldig tot','klant.geldig',{type:'date'})}</div>
     ${fld('Bestaande eBlinqx-klant (team is al getraind)','klant.bestaand',{type:'check'})}
     ${fld('Huidige situatie / overstap (optioneel)','klant.huidig',{type:'area',rows:2,ph:'Bijv. Het huidige contract loopt af op …'})}
