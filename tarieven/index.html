@@ -36,6 +36,7 @@ td[data-l="Voor"],th.vr{text-align:right;width:1%;white-space:nowrap;padding-rig
 td.num,th.num{text-align:right;white-space:nowrap}
 td.num{font-weight:700;color:var(--ink)}
 td b{white-space:nowrap}
+tr.grp td{background:#F6F8FA;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:8px 16px}
 td .sub{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .who{display:inline-block;background:var(--ys);color:var(--k);font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap}
 tr:last-child td{border-bottom:0}
@@ -70,6 +71,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
   table.r td{display:block;border:0;padding:3px 10px}
   table.r td.num{text-align:left}
   table.r td[data-l="Voor"]{text-align:left;width:auto;padding-right:10px}
+  table.r tr.grp{padding:0}table.r tr.grp td{padding:8px 10px}
   table.r td[data-l]:before{content:attr(data-l)": ";font-weight:400;color:var(--muted)}
   .bar .tool{border-left:0;padding-left:0}
   .bar{position:static}
@@ -102,7 +104,7 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
   </div>
 
   <nav class="toc">
-    <a href="#vhc">V&amp;H Compleet</a><a href="#hyp">Hypotheek</a><a href="#verz">Verzekering</a><a href="#crm">CRM Volmacht</a><a href="#addons">Add-ons</a><a href="#rollen">Licenties uitgelegd</a><a href="#verschil">Verschillen per pakket</a>
+    <a href="#vhc">V&amp;H Compleet</a><a href="#hyp">Hypotheek</a><a href="#verz">Verzekering</a><a href="#crm">CRM Volmacht</a><a href="#addons">Add-ons</a><a href="#overig">Eenmalig en gebruik</a><a href="#fairuse">Fair use</a><a href="#rollen">Licenties uitgelegd</a><a href="#verschil">Verschillen per pakket</a>
   </nav>
 
   <section id="rollen">
@@ -230,16 +232,73 @@ table.cmp tr:first-child td{font-weight:700;color:var(--ink)}
 
   <section id="addons">
     <h2>eBlinqx Add-ons</h2>
-    <p class="lead">Uitbreidingen die je naast je pakket afneemt.</p>
+    <p class="lead">Uitbreidingen die je naast je pakket afneemt, ook later in de looptijd. Add-ons van externe partijen (zoals Ockto en de PEP- en sanctiecheck) worden doorbelast; die prijzen kunnen tussentijds wijzigen.</p>
     <table class="r"><thead><tr><th>Product</th><th>Wat is het</th><th class="vr">Voor</th><th class="num">Tarief 2027</th></tr></thead><tbody>
+      <tr class="grp"><td colspan="4">Advies, formulieren en website</td></tr>
       <tr><td><b>Risicomanagement</b></td><td data-l="Wat">Het volledige risicoadviesproces voor zakelijke klanten in een vaste structuur, met automatisch gegenereerde risicorapporten. Optioneel met AI voor de verslaglegging.</td><td data-l="Voor"><span class="who">Per gebruiker</span></td><td class="num" data-l="Tarief">€ 53,00</td></tr>
       <tr><td><b>Slimme Formulieren Pro</b></td><td data-l="Wat">Toolbox om digitale formulieren te bouwen en te versturen, zoals schademeldingen, aanvraagformulieren, zorgplicht en enquêtes. Volledig in je eigen huisstijl.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 62,00</td></tr>
       <tr><td><b>Website tools Pro</b></td><td data-l="Wat">Tools op de website van het kantoor waarmee bezoekers zelf aan de slag gaan en leads binnenkomen.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 75,00</td></tr>
       <tr><td><b>Premievergelijk webmodule</b></td><td data-l="Wat">Premievergelijk op de eigen website, zodat klanten zelf premies vergelijken.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 44,00</td></tr>
+      <tr class="grp"><td colspan="4">Premievergelijk</td></tr>
       <tr><td><b>Extra vergelijkingen Premievergelijk</b><span class="sub">+30 vergelijkingen per maand</span></td><td data-l="Wat">Aanvullende bundel bovenop het aantal vergelijkingen in Premievergelijk. Vergelijk vrijwel alle particuliere schadeverzekeringen, provinciaal en volmacht.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 51,00</td></tr>
       <tr><td><b>Extra vergelijkingen Premievergelijk</b><span class="sub">+45 vergelijkingen per maand</span></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 70,00</td></tr>
       <tr><td><b>Extra vergelijkingen Premievergelijk</b><span class="sub">+60 vergelijkingen per maand</span></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 84,00</td></tr>
       <tr><td><b>Extra vergelijkingen Premievergelijk</b><span class="sub">+75 vergelijkingen per maand</span></td><td data-l="Wat">Idem, grootste bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 107,00</td></tr>
+      <tr class="grp"><td colspan="4">AI</td></tr>
+      <tr><td><b>AI Credits</b><span class="sub">1.000 credits per maand</span></td><td data-l="Wat">Tegoed voor de AI-functies in eBlinqx. Elke AI-actie verbruikt credits. Hiermee draait Quinn Mail voor het hele kantoor, plus samenvatten en controleren in het dossier.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 50,00</td></tr>
+      <tr><td><b>Quinn Mail</b><span class="sub">Via AI Credits</span></td><td data-l="Wat">Herkent binnenkomende mails en bijlagen, koppelt ze aan de juiste klant en het juiste dossier, maakt taken aan en zet een conceptantwoord klaar. De medewerker checkt, past aan en verstuurt.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 0,00</td></tr>
+      <tr><td><b>Quinn AdviesCoach – Starter</b><span class="sub">120 dossiers per jaar</span></td><td data-l="Wat">Module bovenop eBlinqx Hypotheekadvies: bouwt het klantprofiel op, signaleert aandachtspunten tijdens het advies en stelt een onderbouwde adviessamenvatting op. De adviseur beslist en ondertekent.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 500,00</td></tr>
+      <tr><td><b>Quinn AdviesCoach – Basis</b><span class="sub">240 dossiers per jaar</span></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 1.000,00</td></tr>
+      <tr><td><b>Quinn AdviesCoach – Plus</b><span class="sub">600 dossiers per jaar</span></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 2.500,00</td></tr>
+      <tr><td><b>Quinn AdviesCoach – Pro</b><span class="sub">1.200 dossiers per jaar</span></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 5.000,00</td></tr>
+      <tr><td><b>Quinn AdviesCoach – Pay per use</b><span class="sub">Per dossier</span></td><td data-l="Wat">Zonder bundel: je betaalt alleen voor de dossiers waarin je AdviesCoach gebruikt.</td><td data-l="Voor"><span class="who">Per dossier</span></td><td class="num" data-l="Tarief">€ 50,00</td></tr>
+      <tr><td><b>AI-Schade platform</b></td><td data-l="Wat">AI voor schadeverwerking: polissen beoordelen en schademeldingen sneller afhandelen.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 250,00</td></tr>
+      <tr><td><b>AI-Schade bundel</b><span class="sub">250 schades</span></td><td data-l="Wat">Bundel schadebehandelingen bovenop het AI-Schade platform.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 192,50</td></tr>
+      <tr class="grp"><td colspan="4">Brondata en compliance</td></tr>
+      <tr><td><b>Ockto Procesversneller Basis</b><span class="sub">288 sessies per jaar</span></td><td data-l="Wat">Inkomen, pensioen, woning en verplichtingen in één keer uit het online klantportaal. Brondata naast het dossier, afwijkingen rood gemarkeerd; per veld, per sectie of alles tegelijk overnemen.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 42,00</td></tr>
+      <tr><td><b>Ockto Procesversneller Medium</b><span class="sub">1.728 sessies per jaar</span></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 210,00</td></tr>
+      <tr><td><b>Ockto Procesversneller Large</b><span class="sub">3.456 sessies per jaar</span></td><td data-l="Wat">Idem, grootste bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 420,00</td></tr>
+      <tr><td><b>PEP- en sanctiecheck Small</b><span class="sub">250 checks per jaar · € 2,00 per check</span></td><td data-l="Wat">Screening op PEP en sancties via Hyarchis, direct vanuit het klantdossier. Helpt bij de screeningsplicht uit de Wwft en de Sanctiewet, met een controleerbaar spoor. Eenmalige inrichting € 85,00.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 500,00 per jaar</td></tr>
+      <tr><td><b>PEP- en sanctiecheck Medium</b><span class="sub">1.000 checks per jaar · € 1,75 per check</span></td><td data-l="Wat">Idem, grotere bundel. Eenmalige inrichting € 85,00.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 1.750,00 per jaar</td></tr>
+      <tr><td><b>PEP- en sanctiecheck Large</b><span class="sub">2.500 checks per jaar · € 1,50 per check</span></td><td data-l="Wat">Idem, grootste bundel. Eenmalige inrichting € 85,00.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 3.750,00 per jaar</td></tr>
+      <tr class="grp"><td colspan="4">Data-opslag</td></tr>
+      <tr><td><b>Data-opslag 100 GB extra</b></td><td data-l="Wat">Extra opslag bovenop de initiële datalimiet (fair use).</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 50,00</td></tr>
+      <tr><td><b>Data-opslag 250 GB extra</b></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 120,00</td></tr>
+      <tr><td><b>Data-opslag 500 GB extra</b></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 225,00</td></tr>
+      <tr><td><b>Data-opslag 1000 GB extra</b></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 420,00</td></tr>
+      <tr><td><b>Data-opslag 2000 GB extra</b></td><td data-l="Wat">Idem, grotere bundel.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 780,00</td></tr>
+    </tbody></table>
+  </section>
+
+  <section id="overig">
+    <h2>Eenmalige kosten en gebruik</h2>
+    <p class="lead">Eenmalige kosten bij de start en tarieven voor gebruik boven een bundel of limiet. Bundels van Ockto, PEP- en sanctiecheck, AI Credits en Quinn AdviesCoach gelden per kalenderjaar, naar rato als je in de loop van het jaar start.</p>
+    <table class="r"><thead><tr><th>Onderdeel</th><th>Wat is het</th><th class="vr">Voor</th><th class="num">Tarief</th></tr></thead><tbody>
+      <tr class="grp"><td colspan="4">Eenmalig</td></tr>
+      <tr><td><b>Implementatie eBlinqx V&amp;H Compleet</b></td><td data-l="Wat">Inrichting van de omgeving, exclusief training.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 2.950,00</td></tr>
+      <tr><td><b>Training Hypotheekadvies op locatie</b></td><td data-l="Wat">Training op kantoor voor de adviseurs.</td><td data-l="Voor"><span class="who">Per training</span></td><td class="num" data-l="Tarief">€ 1.495,00</td></tr>
+      <tr><td><b>Training Connect op locatie</b></td><td data-l="Wat">Training op kantoor in het werken met eBlinqx (CRM en back-office).</td><td data-l="Voor"><span class="who">Per training</span></td><td class="num" data-l="Tarief">€ 1.785,00</td></tr>
+      <tr><td><b>Inrichting WebsiteTools Pro</b></td><td data-l="Wat">Eenmalige inrichting van de rekentools op de website.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 250,00</td></tr>
+      <tr><td><b>Inrichting PEP- en sanctiecheck</b></td><td data-l="Wat">Eenmalige inrichting van de koppeling met Hyarchis.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 85,00</td></tr>
+      <tr><td><b>Consultancy</b><span class="sub">Extra uren op nacalculatie</span></td><td data-l="Wat">Boven het standaard aantal uren. Bij werk op locatie rekenen we 2 uur reistijd per dag.</td><td data-l="Voor"><span class="who">Per uur</span></td><td class="num" data-l="Tarief">€ 140,00</td></tr>
+      <tr class="grp"><td colspan="4">Gebruik boven de bundel</td></tr>
+      <tr><td><b>Data-opslag boven de limiet</b><span class="sub">Initieel 100 GB zonder extra kosten</span></td><td data-l="Wat">Over het werkelijke gebruik boven de initiële limiet plus eventuele bundels.</td><td data-l="Voor"><span class="who">Per GB per maand</span></td><td class="num" data-l="Tarief">€ 0,55</td></tr>
+      <tr><td><b>WebsiteTools Pro extra sessies</b><span class="sub">Boven 150 sessies per maand</span></td><td data-l="Wat">Op nacalculatie.</td><td data-l="Voor"><span class="who">Per sessie</span></td><td class="num" data-l="Tarief">€ 0,59</td></tr>
+      <tr><td><b>AI Credits extra</b><span class="sub">Ook zonder bundel</span></td><td data-l="Wat">Achteraf gefactureerd. Ongebruikte credits vervallen aan het einde van het kalenderjaar.</td><td data-l="Voor"><span class="who">Per credit</span></td><td class="num" data-l="Tarief">€ 0,075</td></tr>
+      <tr><td><b>Ockto extra sessies</b><span class="sub">Bij overschrijding van de bundel</span></td><td data-l="Wat">Automatisch een extra bundel Basis (288 sessies per jaar), loopt mee met het contract.</td><td data-l="Voor"><span class="who">Per kantoor</span></td><td class="num" data-l="Tarief">€ 42,00 p.m.</td></tr>
+      <tr><td><b>PEP- en sanctiecheck extra checks</b><span class="sub">Bij overschrijding van de bundel</span></td><td data-l="Wat">Achteraf gefactureerd tegen de dan geldende stuksprijs.</td><td data-l="Voor"><span class="who">Per check</span></td><td class="num" data-l="Tarief">€ 2,50</td></tr>
+    </tbody></table>
+  </section>
+
+  <section id="fairuse">
+    <h2>Fair use en voorwaarden</h2>
+    <table class="r"><tbody>
+      <tr><td><b>Dossiers</b></td><td data-l="Wat">Fair use van 1.000 dossiers per gebruiker bij V&amp;H Compleet en Verzekering Provinciaal, 500 bij de Hypotheek-pakketten. Een dossier is een hypotheek- of verzekeringsdossier. CRM-licenties tellen niet mee. Bij overschrijding wordt een bundel van 500 dossiers à € 40,00 per maand toegevoegd.</td></tr>
+      <tr><td><b>Opslag</b></td><td data-l="Wat">Initiële datalimiet van 100 GB zonder extra kosten, uit te breiden per bundel. Daarboven € 0,55 per GB per maand.</td></tr>
+      <tr><td><b>Quinn AdviesCoach</b></td><td data-l="Wat">Eén credit is een dossier waaruit ten minste één aanvraag naar een geldverstrekker is verstuurd. Zonder aanvraag geen kosten. AdviesCoach ondersteunt; de adviseur blijft verantwoordelijk voor het advies.</td></tr>
+      <tr><td><b>Looptijd</b></td><td data-l="Wat">Na de looptijd wordt de overeenkomst stilzwijgend met een jaar verlengd. Uitbreidingen met gebruikers en modules lopen mee met de looptijd van het pakket.</td></tr>
+      <tr><td><b>Kortingen</b></td><td data-l="Wat">Kortingen gelden tot het einde van de looptijd. Bij tussentijdse (deel)opzegging kan de korting worden opgeschort.</td></tr>
+      <tr><td><b>Externe partijen</b></td><td data-l="Wat">Voor Ockto en Hyarchis (PEP- en sanctiecheck) gelden aanvullend hun eigen voorwaarden. Hun prijzen kunnen tussentijds wijzigen.</td></tr>
     </tbody></table>
   </section>
 
