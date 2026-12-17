@@ -731,6 +731,31 @@ const ADDON_CATALOG = [
     oms:'Documentcontrole en spraak-naar-tekst, zodat gespreksverslagen en dossierstukken sneller op orde zijn.'}
 ];
 
+/* Tegoedmodel (voorstel): één verbruikstegoed plus vaste modules */
+const TEGOED_OMS = 'Eén tegoed per maand voor al het verbruik: brondata ophalen (Ockto), PEP- en sanctiechecks, AI-acties zoals Quinn Mail, AI-Schade, extra premievergelijkingen en Hypotheek Advies Coach. Meerverbruik wordt achteraf per maand afgerekend tegen dezelfde prijzen.';
+const TEGOED_CATALOG = [
+  {key:'tegoed', naam:'Verbruikstegoed S', sub:'€ 50,00 tegoed per maand · klein kantoor', lijst:50, actie:null, eenheid:'pm', icon:'calculate', on:false, oms:TEGOED_OMS},
+  {key:'tegoed', naam:'Verbruikstegoed M', sub:'€ 150,00 tegoed per maand · gemiddeld kantoor', lijst:150, actie:null, eenheid:'pm', icon:'calculate', on:true, oms:TEGOED_OMS},
+  {key:'tegoed', naam:'Verbruikstegoed L', sub:'€ 400,00 tegoed per maand · groot kantoor of intensief gebruik', lijst:400, actie:null, eenheid:'pm', icon:'calculate', on:false, oms:TEGOED_OMS},
+  {key:'websitetools', naam:'WebsiteTools Pro', sub:'Vaste module · incl. 150 sessies', lijst:75, actie:null, eenheid:'pm', icon:'dashboard', on:true,
+    oms:'Rekentools en leadformulieren op de eigen website, ook buiten kantoortijd. Klanten komen beter voorbereid naar het eerste gesprek.'},
+  {key:'slimform', naam:'Slimme Formulieren Pro', sub:'Vaste module', lijst:62, actie:null, eenheid:'pm', icon:'document', on:false,
+    oms:'Digitale formulieren bouwen en versturen, zoals schademeldingen, aanvraagformulieren en zorgplicht, in de eigen huisstijl.'},
+  {key:'premieweb', naam:'Premievergelijk webmodule', sub:'Vaste module', lijst:44, actie:null, eenheid:'pm', icon:'compare', on:false,
+    oms:'Premievergelijker op de eigen website.'},
+  {key:'aischade', naam:'AI-Schade platform', sub:'Vaste module · schades gaan van het tegoed', lijst:250, actie:null, eenheid:'pm', icon:'insurance', on:false,
+    oms:'Toegang tot het AI-Schade platform; de verwerkte schades worden van het tegoed afgeschreven.'},
+  {key:'opslag', naam:'Extra opslag 100 GB', sub:'Vaste module · boven de 100 GB in het pakket', lijst:50, actie:null, eenheid:'pm', icon:'upload', on:false,
+    oms:'Extra dataopslag per 100 GB boven de initiële limiet van 100 GB.'}
+];
+const TEGOED_PRIJZEN = [['Brondata ophalen (Ockto)','per persoon',1.75],['PEP- en sanctiecheck','per persoon',2],['Hypotheek Advies Coach','per dossier met aanvraag',50],['AI-acties (o.a. Quinn Mail)','per AI-credit','€ 0,075'],['AI-Schade','per schade',0.77],['Extra premievergelijking','per vergelijking',1.70]];
+function setAoModel(m){
+  if((S.aoModel||'los')===m) return;
+  const prev = S.addons;
+  S.addons = S._aoAlt || (m==='tegoed' ? TEGOED_CATALOG.map(a=>({...clone(a), id:uid()})) : blank().addons);
+  S._aoAlt = prev; S.aoModel = m;
+}
+
 const BROCHURE_URL = 'https://support-eblinqx-connect.nl/brochures/viewer/index.html#productoverzicht';
 const AV_URL = 'https://verzekeringhypotheek.blinqx.tech/algemene-leveringsvoorwaarden-en-verwerkersovereenkomsten';
 const BLINQX = {naam:'Blinqx Verzekering &amp; Hypotheek', straat:'Hullenbergweg 109', postcode:'1101 CL Amsterdam, NL', tel:'020 - 758 21 11', web:'verzekeringhypotheek.blinqx.tech'};
@@ -774,6 +799,7 @@ function blank(){
     medewerkers:[],
     invoer:'namen', aantallen:[],
     duur:'3',
+    aoModel:'los',
     eenmalig:EENMALIG.map(e=>({...e, on:true, gratis:!OVERIG})),
     addons:ADDON_CATALOG.map(a=>({...clone(a), ...(OVERIG&&KYC_STANDAARD[a.key]||{}), id:uid()})),
     actie:{on:!OVERIG, deadline:plusDays(t,90)},
@@ -1011,7 +1037,7 @@ function renderEditor(){
         <label class="f"><span>Omschrijving (add-ons in detail)</span><textarea data-ae="oms" rows="3">${esc(a.oms)}</textarea></label>
       </details>
     </div>`).join('');
-  const s4 = `${OVERIG?`<label class="f" style="margin-bottom:12px"><span>Korting op alle add-ons (%)</span><input type="text" inputmode="decimal" data-p="aoKorting" data-t="pct" value="${S.aoKorting?String(S.aoKorting).replace('.',','):''}" placeholder="0"></label><p class="help" style="margin-top:-6px">Geldt voor elke add-on met lijstprijs, tenzij je per add-on een eigen korting invult. Een ingevulde actieprijs gaat vóór (als de actie aan staat).</p>`:''}${aos}<div style="margin-top:10px"><button class="sbtn dark" data-act="addAo">${icon('add')} Add-on toevoegen</button></div>
+  const s4 = `<label class="f" style="margin-bottom:12px"><span>Add-onmodel</span><select id="aoModelSel"><option value="los"${S.aoModel!=='tegoed'?' selected':''}>Losse add-ons en bundels</option><option value="tegoed"${S.aoModel==='tegoed'?' selected':''}>Tegoed + vaste modules (voorstel)</option></select></label>${S.aoModel==='tegoed'?`<p class="help" style="margin:-6px 0 12px">Kies één verbruikstegoed (S, M of L) en zet de vaste modules aan of uit. Tegoedbedragen en prijzen per handeling zijn een voorstel, nog geen vastgestelde tarieven.</p>`:''}${OVERIG?`<label class="f" style="margin-bottom:12px"><span>Korting op alle add-ons (%)</span><input type="text" inputmode="decimal" data-p="aoKorting" data-t="pct" value="${S.aoKorting?String(S.aoKorting).replace('.',','):''}" placeholder="0"></label><p class="help" style="margin-top:-6px">Geldt voor elke add-on met lijstprijs, tenzij je per add-on een eigen korting invult. Een ingevulde actieprijs gaat vóór (als de actie aan staat).</p>`:''}${aos}<div style="margin-top:10px"><button class="sbtn dark" data-act="addAo">${icon('add')} Add-on toevoegen</button></div>
     <p class="help">Add-ons uit de brochure zonder bekende prijs staan uit; aanzetten toont “op aanvraag”.</p>`;
 
   const s5 = `
@@ -1313,6 +1339,7 @@ function renderDoc(){
         <p><b>Looptijd en verlenging.</b> De overeenkomst loopt van ${dShort(K.start)} tot en met ${dShort(K.eind)} en wordt daarna stilzwijgend met een jaar verlengd. Uitbreidingen met gebruikers en modules lopen mee met deze looptijd. Bij tussentijdse (deel)beëindiging is een vergoeding verschuldigd over het restant van de looptijd.</p>
         <p><b>Kortingen.</b> De aangeboden kortingen gelden tot en met ${dShort(K.eind)}. Bij tussentijdse (deel)opzegging mag Blinqx de korting opschorten.</p>
         <p><b>Consultancy.</b> De eenmalige investering gaat uit van het standaard aantal uren. Extra uren worden op nacalculatie gefactureerd à € 140,00 per uur excl. btw; bij werk op locatie rekenen we 2 uur reistijd per dag.</p>
+        ${r.addons.some(a=>a.key==='tegoed')?`<p><b>Verbruikstegoed.</b> Van het tegoed wordt afgeschreven: ${TEGOED_PRIJZEN.map(([n,u,p])=>`${n} ${typeof p==='string'?p:eur(p)} ${u}`).join('; ')}. Verbruik boven het tegoed wordt achteraf per maand afgerekend tegen dezelfde prijzen; ongebruikt tegoed vervalt aan het einde van de maand. Prijzen van externe partijen (Ockto, Hyarchis) kunnen tussentijds wijzigen. Hypotheek Advies Coach ondersteunt; de adviseur blijft verantwoordelijk voor het advies.</p>`:''}
         ${r.addons.some(a=>a.key==='ockto')?`<p><b>Ockto.</b> Een sessie is het ophalen van brondata van één persoon. Het aantal sessies geldt per kalenderjaar (naar rato bij start in de loop van het jaar). Bij overschrijding wordt automatisch een extra bundel Basis van € 42,00 per maand (288 sessies per jaar) toegevoegd. De voorwaarden van Ockto zijn aanvullend van toepassing.</p>`:''}
         ${r.addons.some(a=>a.key==='kyc')?`<p><b>PEP- en sanctiecheck.</b> Een check is het ophalen van gegevens van één persoon. Het aantal checks geldt per kalenderjaar (naar rato bij start in de loop van het jaar). Extra checks worden achteraf gefactureerd tegen de dan geldende stuksprijs. De voorwaarden van Hyarchis zijn aanvullend van toepassing.</p>`:''}
         ${r.addons.some(a=>a.key==='aicredits')?`<p><b>AI Credits.</b> De credits gelden per kalenderjaar (naar rato bij start in de loop van het jaar). Extra credits worden achteraf gefactureerd tegen de dan geldende stuksprijs, nu € 0,075 per credit. Ongebruikte credits vervallen aan het einde van het kalenderjaar.</p>`:''}
@@ -1349,7 +1376,8 @@ function renderDoc(){
   /* bijlage tarieven add-ons */
   if(sec.tarieven!==false){
     let n=0;
-    const rows = ADDON_TARIEVEN.map(([g,items])=>`<tr class="gh"><td colspan="4">${esc(g)}</td></tr>`+items.map(([naam,oms,pr,unit])=>`<tr><td class="num" style="text-align:left;padding-left:0;color:var(--muted)">${++n}</td><td><b>${esc(naam)}</b></td><td>${oms?esc(oms):'<span class="muted">–</span>'}</td><td class="num">${eur(pr)}${unit?`<span class="rowsub" style="text-align:right">${unit}</span>`:''}</td></tr>`).join('')).join('');
+    const TAB = S.aoModel==='tegoed' ? [['Verbruikstegoed per maand',TEGOED_CATALOG.filter(a=>a.key==='tegoed').map(a=>[a.naam,a.sub.split(' · ')[1]||'',a.lijst])],['Afschrijving van het tegoed',TEGOED_PRIJZEN.map(([n,u,p])=>[n,u,p,'per handeling'])],['Vaste modules',[...TEGOED_CATALOG.filter(a=>a.key!=='tegoed').map(a=>[a.naam,a.oms,a.lijst]),['Risicomanagement','Per gebruiker',53]]]] : ADDON_TARIEVEN;
+    const rows = TAB.map(([g,items])=>`<tr class="gh"><td colspan="4">${esc(g)}</td></tr>`+items.map(([naam,oms,pr,unit])=>`<tr><td class="num" style="text-align:left;padding-left:0;color:var(--muted)">${++n}</td><td><b>${esc(naam)}</b></td><td>${oms?esc(oms):'<span class="muted">–</span>'}</td><td class="num">${typeof pr==='string'?pr:eur(pr)}${unit?`<span class="rowsub" style="text-align:right">${unit}</span>`:''}</td></tr>`).join('')).join('');
     h += `<section class="pad pagebreak tarieven"><div class="eyebrow">Bijlage · tarieven add-ons</div>
       <h2>Add-ons per kantoor</h2>
       <p class="muted intro"><strong>Kosten van externe diensten van derden die wij doorbelasten.</strong> Geen verplichting: kies wat bij jullie kantoor past, ook later in de looptijd.</p>
@@ -1401,6 +1429,7 @@ ed.addEventListener('input', e=>{
 });
 ed.addEventListener('change', e=>{
   const t = e.target;
+  if(t.id==='aoModelSel'){ setAoModel(t.value); refresh(true); return; }
   if(t.dataset.p){
     if(t.type==='checkbox'){ set(t.dataset.p, t.checked); refresh(true); }
     else if(t.tagName==='SELECT'){ set(t.dataset.p, t.value); refresh(true); }
@@ -1431,7 +1460,7 @@ ed.addEventListener('change', e=>{
   if(emp && t.dataset.e){ const m=S.medewerkers[emp.dataset.i]; m[t.dataset.e] = t.type==='checkbox'?t.checked:t.value; refresh(true); return; }
   const ao = t.closest('.ao');
   if(ao && t.dataset.ae){ const a=S.addons[ao.dataset.a];
-    if(t.type==='checkbox') a.on=t.checked; else if(t.tagName==='SELECT') a.eenheid=t.value; else if(t.dataset.t==='eur') t.value=fmtInput(a[t.dataset.ae]);
+    if(t.type==='checkbox'){ a.on=t.checked; if(a.on && a.key==='tegoed') S.addons.forEach(x=>{ if(x!==a && x.key==='tegoed') x.on=false; }); } else if(t.tagName==='SELECT') a.eenheid=t.value; else if(t.dataset.t==='eur') t.value=fmtInput(a[t.dataset.ae]);
     refresh(true); }
 });
 function parseType(s){ s=(s||'').toLowerCase();
